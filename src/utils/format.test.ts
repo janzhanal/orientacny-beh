@@ -13,4 +13,9 @@ describe("toDate", () => {
   it("formats an API datetime without NaN", () => {
     expect(formatDatetime("2025-03-07 08:05:09")).toBe("7. 3. 2025 08:05:09");
   });
+
+  it("shows a dash for dates the API never set", () => {
+    expect(formatDatetime("0000-00-00 00:00:00")).toBe("–");
+    expect(formatDatetime("garbage")).toBe("–");
+  });
 });
