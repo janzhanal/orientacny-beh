@@ -5,8 +5,15 @@ import i18next from "i18next";
 export const toDate = (value: string | number) =>
   new Date(typeof value === "string" ? value.replace(/^(\d{4}-\d{2}-\d{2}) (\d)/, "$1T$2") : value);
 
+// API returns "0000-00-00 00:00:00" for dates that were never set
+const isValid = (date: Date) => !isNaN(date.getTime()) && date.getFullYear() > 0;
+
 export const formatDate = (value: string | number) => {
   const convert = toDate(value);
+
+  if (!isValid(convert)) {
+    return "–";
+  }
 
   let result = `${convert.getDate()}. ${convert.getMonth() + 1}.`;
 
@@ -24,6 +31,10 @@ export const formatTime = (value: string | number) => {
 };
 
 export const formatDatetime = (value: string | number) => {
+  if (!isValid(toDate(value))) {
+    return "–";
+  }
+
   return formatDate(value) + " " + formatTime(value);
 };
 
