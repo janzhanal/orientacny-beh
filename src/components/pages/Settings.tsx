@@ -4,7 +4,7 @@ import { useTranslation } from "react-i18next";
 
 import { Header, Item, ItemLink, Select } from "@/components/ui/Design";
 import { useModal } from "@/components/ui/Modals";
-import { locales } from "@/i18n";
+import { locales, setLocale } from "@/i18n";
 import { SystemApi } from "@/utils/api";
 import { Storage } from "@/utils/storage";
 
@@ -21,9 +21,7 @@ const Settings = memo(() => {
   }, t("settings.signOutError"));
 
   const handleLocale = actionFeedbackModal(async (event) => {
-    Storage.updateStorage((s) => {
-      s.preferences.locale = event.target.value;
-    });
+    setLocale(event.target.value);
   });
 
   return (

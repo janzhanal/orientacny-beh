@@ -35,15 +35,34 @@ export const initTranslation = () => {
   });
 };
 
-export const useLoadTranslation = () => {
+// applies the stored language as soon as the storage is loaded (login page included) and follows changes
+export const useLoadTranslation = (hydrated: boolean) => {
   const { i18n } = useTranslation();
 
   useEffect(() => {
-    Storage.subscribeStorage(
+    if (!hydrated) return;
+
+    const { preferences } = Storage.getStorage();
+    const locale = preferences.localeChosen && preferences.locale in locales ? preferences.locale : defaultLocale;
+
+    if (preferences.locale !== locale) {
+      Storage.updateStorage((s) => {
+        s.preferences.locale = locale;
+      });
+    }
+    i18n.changeLanguage(locale);
+
+    return Storage.subscribeStorage(
       (s) => s.preferences.locale,
-      (locale) => {
-        i18n.changeLanguage(locale || defaultLocale);
+      (value) => {
+        i18n.changeLanguage(value || defaultLocale);
       }
     );
-  }, [i18n]);
+  }, [i18n, hydrated]);
 };
+
+export const setLocale = (locale: string) =>
+  Storage.updateStorage((s) => {
+    s.preferences.locale = locale;
+    s.preferences.localeChosen = true;
+  });

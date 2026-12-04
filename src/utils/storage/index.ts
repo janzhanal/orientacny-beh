@@ -10,6 +10,8 @@ type StorageType = {
     activeNotify: boolean;
     hasAcceptedTerms: boolean;
     locale: string;
+    // the user picked the language; until then the default language is used
+    localeChosen?: boolean;
   };
 
   accessToken: string | null;

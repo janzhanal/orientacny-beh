@@ -1,4 +1,4 @@
-import { initTranslation } from "@/i18n";
+import { initTranslation, useLoadTranslation } from "@/i18n";
 import { Storage } from "@/utils/storage";
 import { Capacitor, SystemBars, SystemBarsStyle } from "@capacitor/core";
 import { IonApp, IonPage, IonRouterOutlet, setupIonicReact } from "@ionic/react";
@@ -49,6 +49,7 @@ const AppShell = () => {
   }, []);
 
   const isHydrated = Storage.useState((s) => s.hydrated);
+  useLoadTranslation(isHydrated);
 
   if (!isHydrated) return <SpinnerPage />;
 

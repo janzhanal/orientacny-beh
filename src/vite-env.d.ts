@@ -11,6 +11,8 @@ interface ImportMetaEnv {
 
   // web build only (PWA + web push), see Dockerfile.web
   readonly VITE_PWA?: string;
+  readonly VITE_DEFAULT_LOCALE?: string;
+  readonly VITE_DEFAULT_CLUB?: string;
   readonly VITE_FIREBASE_API_KEY?: string;
   readonly VITE_FIREBASE_AUTH_DOMAIN?: string;
   readonly VITE_FIREBASE_PROJECT_ID?: string;

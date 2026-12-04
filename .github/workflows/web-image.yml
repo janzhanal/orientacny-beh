@@ -38,6 +38,8 @@ jobs:
             ghcr.io/${{ github.repository_owner }}/orientacny-beh-web:${{ github.sha }}
           build-args: |
             VITE_APP_VERSION=web-${{ github.sha }}
+            VITE_DEFAULT_LOCALE=${{ vars.VITE_DEFAULT_LOCALE }}
+            VITE_DEFAULT_CLUB=${{ vars.VITE_DEFAULT_CLUB }}
             VITE_FIREBASE_API_KEY=${{ vars.VITE_FIREBASE_API_KEY }}
             VITE_FIREBASE_AUTH_DOMAIN=${{ vars.VITE_FIREBASE_AUTH_DOMAIN }}
             VITE_FIREBASE_PROJECT_ID=${{ vars.VITE_FIREBASE_PROJECT_ID }}
