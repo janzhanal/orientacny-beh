@@ -4,7 +4,7 @@ import { UserConfig } from "vite";
 import { VitePWA } from "vite-plugin-pwa";
 import capacitorConfig from "./capacitor.config.json";
 
-// VITE_APP_NAME renames the web build (e.g. "Přihlášky OB" for ŽBM); native apps keep appName
+// VITE_APP_NAME renames the web build (e.g. "Přihlášky OB" for ZBM); native apps keep appName
 const appName = process.env.VITE_APP_NAME || capacitorConfig.appName;
 process.env.VITE_APP_TITLE = appName;
 process.env.VITE_APP_VERSION ??= "0.0.0";
