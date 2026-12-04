@@ -217,7 +217,8 @@ export const Drawer = ({ children, active, className }: { children: ReactNode; a
 
 export function ItemLink({ children, style, ...props }: ComponentProps<typeof IonItem>) {
   return (
-    <IonItem lines="full" style={Object.assign({ "--padding-start": "0" }, style)} {...props}>
+    // detail={false}: iOS mode adds its own chevron to clickable items, which doubled ours
+    <IonItem lines="full" detail={false} style={Object.assign({ "--padding-start": "0" }, style)} {...props}>
       <div className="w-full p-4">{children}</div>
       <IonIcon slot="end" icon={chevronForward} />
     </IonItem>
