@@ -1,4 +1,5 @@
 import { SecureStoragePlugin } from "capacitor-secure-storage-plugin";
+import { defaultLocale } from "@/i18n/defaultLocale";
 import { Store } from "pullstate";
 import type { Club } from "../api";
 import { StorageStore } from "./wrapper";
@@ -26,7 +27,7 @@ export const Storage = new StorageStore<StorageType>(
     preferences: {
       activeNotify: false,
       hasAcceptedTerms: false,
-      locale: "sk",
+      locale: defaultLocale,
     },
 
     // access token

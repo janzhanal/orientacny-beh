@@ -3,16 +3,20 @@ import i18next from "i18next";
 import { useEffect } from "react";
 import { initReactI18next, useTranslation } from "react-i18next";
 
+import { defaultLocale } from "./defaultLocale";
+import cs from "./resources/cs";
 import sk from "./resources/sk";
 
 export const locales = {
   sk: "Slovenčina",
+  cs: "Čeština",
 };
 
-export const defaultLocale = "sk";
+export { defaultLocale };
 
 const resources = {
   sk: { translation: sk },
+  cs: { translation: cs },
 };
 
 export const initTranslation = () => {
