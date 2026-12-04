@@ -7,6 +7,7 @@ import { Suspense, useEffect } from "react";
 import { ErrorBoundary } from "react-error-boundary";
 import { useTranslation } from "react-i18next";
 import { Redirect, Route } from "react-router-dom";
+import InstallHint from "./controllers/InstallHint";
 import Login from "./pages/Login";
 import Tabs from "./Tabs";
 import { Fatal, SpinnerPage } from "./ui/Design";
@@ -63,6 +64,7 @@ const AppShell = () => {
             </IonRouterOutlet>
           </IonReactRouter>
         </Suspense>
+        <InstallHint />
       </ErrorBoundary>
     </IonApp>
   );

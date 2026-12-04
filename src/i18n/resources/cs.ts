@@ -226,6 +226,13 @@ export default {
       send: "Poslat celému klubu",
     },
   },
+  install: {
+    prompt: "Nainstaluj si aplikaci na plochu – otevře se jako aplikace a budou fungovat upozornění.",
+    install: "Nainstalovat",
+    iosBefore: "Pro instalaci klepni v Safari na",
+    iosAfter: "a zvol „Přidat na plochu“. Pak otevírej aplikaci z plochy – jen tak fungují upozornění.",
+    dismiss: "Zavřít",
+  },
   settings: {
     title: "Nastavení",
     signOut: "Odhlásit se",
