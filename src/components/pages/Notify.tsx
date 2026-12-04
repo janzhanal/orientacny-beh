@@ -133,8 +133,7 @@ export const NotifyForm = ({ store }: { store: Store<UserNotifyType> }) => {
         </Drawer>
       </ItemGroup>
       <ItemGroup title={t("notify.news")}>
-        <SmallWarning title={t("notify.sectionDoesNotSupportPushNotify")} />
-        <br />
+        {/* members API sends news as push too (cron ContentNewsBlock) */}
         <Toggle name="send_news" checked={state.send_news} onIonChange={handleChange}>
           {t("notify.notifyAboutNews")}
         </Toggle>
