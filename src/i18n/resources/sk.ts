@@ -120,6 +120,10 @@ export default {
     notifyInternalEntryExpired: "Upozorniť ma, keď uplynul interný termín",
     notifyMemberMinus: "Upozorniť ma na členov, ktorí sa na účte dostali do mínusu",
     deniedByUser: "Povolenie bolo zrušené používateľom. Notifikácie môžeš povoliť v systémových nastaveniach.",
+    webNotConfigured: "Táto webová verzia nemá nastavené push notifikácie.",
+    webNotSupported: "Tento prehliadač nepodporuje push notifikácie.",
+    webInstallFirst: "Na iPhone najprv pridaj aplikáciu na plochu (Zdieľať → Pridať na plochu), otvor ju z plochy a potom zapni upozornenia.",
+    webTestToken: "Testovacia verzia: notifikácie zatiaľ neposiela members. Tento token skopíruj a pošli z neho testovaciu notifikáciu:",
   },
   profile: {
     title: "Profil",

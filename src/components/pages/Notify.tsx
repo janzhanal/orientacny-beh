@@ -1,11 +1,13 @@
 import { IonButton, IonButtons, IonCheckbox, IonContent, IonIcon, IonPage } from "@ionic/react";
 import { save } from "ionicons/icons";
-import { memo } from "react";
+import { Capacitor } from "@capacitor/core";
+import { memo, useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import { Drawer, Header, Input, ItemGroup, SmallError, SmallWarning, Spacing, Toggle } from "@/components/ui/Design";
 import { useModal } from "@/components/ui/Modals";
 import { UserApi, UserNotify as UserNotifyType } from "@/utils/api";
+import { isWebPushTestMode } from "@/utils/firebase";
 import { Notifications } from "@/utils/notify";
 import { Session, Storage } from "@/utils/storage";
 import { InputChangeEventDetail, IonInputCustomEvent, IonToggleCustomEvent, ToggleChangeEventDetail } from "@ionic/core";
@@ -59,11 +61,14 @@ export const NotifyForm = ({ store }: { store: Store<UserNotifyType> }) => {
   const { actionFeedbackModal } = useModal();
 
   const allowNotify = Storage.useStorage((s) => s.preferences.activeNotify);
+  const [testToken, setTestToken] = useState<string>();
 
-  const handleNotify = actionFeedbackModal(async (event: any) => {
+  const registerNotify = actionFeedbackModal(async (event: any, permission?: Promise<string>) => {
     try {
       if (event.target.checked) {
-        await Notifications.register();
+        await permission;
+        const token = await Notifications.register();
+        if (isWebPushTestMode) setTestToken(token);
       } else {
         await Notifications.unregister();
       }
@@ -74,6 +79,13 @@ export const NotifyForm = ({ store }: { store: Store<UserNotifyType> }) => {
       throw error;
     }
   }, t("notify.permissionChangeError"));
+
+  const handleNotify = (event: any) => {
+    // Safari (iOS) asks for notification permission only directly within the tap,
+    // not after the loading overlay of actionFeedbackModal
+    const askNow = event.target.checked && !Capacitor.isNativePlatform() && "Notification" in window && Notification.permission === "default";
+    registerNotify(event, askNow ? Notification.requestPermission() : undefined);
+  };
 
   const handleChange = (event: IonInputCustomEvent<InputChangeEventDetail> | IonToggleCustomEvent<ToggleChangeEventDetail>) => {
     const { name, value } = event.target;
@@ -124,6 +136,12 @@ export const NotifyForm = ({ store }: { store: Store<UserNotifyType> }) => {
         <Toggle checked={allowNotify} onIonChange={handleNotify}>
           {t("notify.receiveOnThisDevice")}
         </Toggle>
+        {testToken && (
+          <Spacing>
+            <p>{t("notify.webTestToken")}</p>
+            <textarea readOnly value={testToken} rows={5} className="w-full font-mono text-xs" onFocus={(event) => event.target.select()} />
+          </Spacing>
+        )}
       </ItemGroup>
       <ItemGroup title={t("notify.notifyType")}>
         <p>{t("notify.setupNotifyGenerally")}</p>
