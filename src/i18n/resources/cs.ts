@@ -232,6 +232,7 @@ export default {
     iosBefore: "Pro instalaci klepni v Safari na",
     iosAfter: "a zvol „Přidat na plochu“. Pak otevírej aplikaci z plochy – jen tak fungují upozornění.",
     dismiss: "Zavřít",
+    guide: "Podrobný návod",
   },
   settings: {
     title: "Nastavení",

@@ -63,6 +63,9 @@ const InstallHint = () => {
             {t("install.iosBefore")} <IonIcon icon={shareOutline} className="align-text-bottom text-xl" /> {t("install.iosAfter")}
           </p>
         )}
+        <a href="/navod/" target="_blank" className="underline">
+          {t("install.guide")}
+        </a>
       </div>
       {installEvent && <IonButton onClick={install}>{t("install.install")}</IonButton>}
       <IonButton fill="clear" onClick={dismiss} aria-label={t("install.dismiss")}>

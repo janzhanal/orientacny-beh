@@ -13,8 +13,9 @@ declare const self: ServiceWorkerGlobalScope & { __WB_MANIFEST: any };
 
 precacheAndRoute(self.__WB_MANIFEST);
 cleanupOutdatedCaches();
-// client-side routes (/tabs/...) are served by index.html
-registerRoute(new NavigationRoute(createHandlerBoundToURL("/index.html")));
+// client-side routes (/tabs/...) are served by index.html; /navod (static manual) and the
+// /members redirect go to the server
+registerRoute(new NavigationRoute(createHandlerBoundToURL("/index.html"), { denylist: [/^\/navod/, /^\/members/] }));
 
 self.addEventListener("install", () => self.skipWaiting());
 self.addEventListener("activate", (event) => event.waitUntil(self.clients.claim()));
