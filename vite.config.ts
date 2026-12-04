@@ -4,7 +4,9 @@ import { UserConfig } from "vite";
 import { VitePWA } from "vite-plugin-pwa";
 import capacitorConfig from "./capacitor.config.json";
 
-process.env.VITE_APP_TITLE = capacitorConfig.appName;
+// VITE_APP_NAME renames the web build (e.g. "Přihlášky OB" for ŽBM); native apps keep appName
+const appName = process.env.VITE_APP_NAME || capacitorConfig.appName;
+process.env.VITE_APP_TITLE = appName;
 process.env.VITE_APP_VERSION ??= "0.0.0";
 
 // web build as an installable PWA (VITE_PWA=1, see Dockerfile.web); the native builds skip it
@@ -23,8 +25,8 @@ const config: UserConfig = {
         // registered manually in main.tsx
         injectRegister: false,
         manifest: {
-          name: capacitorConfig.appName,
-          short_name: capacitorConfig.appName,
+          name: appName,
+          short_name: appName,
           description: "Prihlasovanie na preteky (members)",
           lang: "sk",
           start_url: "/",
