@@ -1,4 +1,4 @@
-import { IonContent, IonIcon, IonPage } from "@ionic/react";
+import { IonContent, IonIcon } from "@ionic/react";
 import { calendar, location } from "ionicons/icons";
 import { memo } from "react";
 import { useTranslation } from "react-i18next";
@@ -8,6 +8,7 @@ import { EntriesHelper } from "@/utils";
 import { RaceApi } from "@/utils/api";
 import { lazyDates } from "@/utils/format";
 import Content, { RenderComponent } from "../controllers/Content";
+import { Page } from "@/components/ui/Page";
 
 export default () => {
   const { t } = useTranslation();
@@ -19,7 +20,7 @@ const Races: RenderComponent<typeof RaceApi.list> = memo(({ content, onUpdate })
 
   if (content.length === 0) {
     return (
-      <IonPage>
+      <Page>
         <Header title={t("races.title")} />
         <IonContent>
           <Refresher onUpdate={onUpdate} />
@@ -28,12 +29,12 @@ const Races: RenderComponent<typeof RaceApi.list> = memo(({ content, onUpdate })
             <p>{t("races.alertNoRacesBody")}</p>
           </ItemGroup>
         </IonContent>
-      </IonPage>
+      </Page>
     );
   }
 
   return (
-    <IonPage>
+    <Page>
       <Header title={t("races.title")} />
       <IonContent>
         <Refresher onUpdate={onUpdate} />
@@ -50,6 +51,6 @@ const Races: RenderComponent<typeof RaceApi.list> = memo(({ content, onUpdate })
           </Item>
         ))}
       </IonContent>
-    </IonPage>
+    </Page>
   );
 });

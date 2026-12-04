@@ -1,4 +1,4 @@
-import { IonButton, IonButtons, IonContent, IonIcon, IonModal, IonPage, IonRippleEffect, IonSelectOption } from "@ionic/react";
+import { IonButton, IonButtons, IonContent, IonIcon, IonModal, IonRippleEffect, IonSelectOption } from "@ionic/react";
 import classNames from "classnames";
 import { bus, calendar, home, location } from "ionicons/icons";
 import { memo, useRef, useState } from "react";
@@ -30,6 +30,7 @@ import { lazyDate, lazyDates } from "@/utils/format";
 import { category, group } from "@/utils/icons";
 import { Session, Storage } from "@/utils/storage";
 import Content, { RenderComponent } from "../controllers/Content";
+import { Page } from "@/components/ui/Page";
 
 const fetchContent = ({ race_id }: Record<string, string>) => Promise.all([RaceApi.detail(+race_id), RaceApi.relations(+race_id)]);
 
@@ -87,7 +88,7 @@ const RaceDetail: RenderComponent<typeof fetchContent> = memo(({ content: [detai
   };
 
   return (
-    <IonPage>
+    <Page>
       <Header defaultHref="/tabs/races" title={t("races.detail.title")} />
       <IonContent>
         <Refresher onUpdate={onUpdate} />
@@ -200,7 +201,7 @@ const RaceDetail: RenderComponent<typeof fetchContent> = memo(({ content: [detai
           </IonContent>
         </IonModal>
       </IonContent>
-    </IonPage>
+    </Page>
   );
 });
 

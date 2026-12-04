@@ -1,4 +1,4 @@
-import { IonBackButton, IonButtons, IonContent, IonPage } from "@ionic/react";
+import { IonBackButton, IonButtons, IonContent } from "@ionic/react";
 import { memo } from "react";
 
 import { Copyable, Header, ItemGroup, ItemLink, Refresher } from "@/components/ui/Design";
@@ -7,6 +7,7 @@ import { UserApi } from "@/utils/api";
 import { Session } from "@/utils/storage";
 import { useTranslation } from "react-i18next";
 import Content, { RenderComponent } from "../controllers/Content";
+import { Page } from "@/components/ui/Page";
 
 export default () => <Content Render={UserDetail} fetchContent={({ user_id }) => UserApi.detail(+user_id)} />;
 
@@ -15,7 +16,7 @@ export const UserDetail: RenderComponent<typeof UserApi.detail> = memo(({ conten
   const advancedOptions = Session.getRawState().policies.adm_small || Session.getRawState().policies.mng_big;
 
   return (
-    <IonPage>
+    <Page>
       <Header title={t("users.detail.title")}>
         <IonButtons slot="start">
           <IonBackButton defaultHref="/tabs/users" />
@@ -45,6 +46,6 @@ export const UserDetail: RenderComponent<typeof UserApi.detail> = memo(({ conten
           </>
         )}
       </IonContent>
-    </IonPage>
+    </Page>
   );
 });

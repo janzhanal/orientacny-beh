@@ -1,4 +1,4 @@
-import { IonContent, IonPage, IonRippleEffect, IonSelectOption } from "@ionic/react";
+import { IonContent, IonRippleEffect, IonSelectOption } from "@ionic/react";
 import { memo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useHistory } from "react-router-dom";
@@ -8,6 +8,7 @@ import { FinanceOverview, FinancePayment, FinancesApi } from "@/utils/api";
 import { lazyDate, stripTags } from "@/utils/format";
 import { Storage } from "@/utils/storage";
 import Content, { RenderComponent } from "../controllers/Content";
+import { Page } from "@/components/ui/Page";
 
 const fetchContent = () => Promise.all([FinancesApi.overview(), FinancesApi.history()]);
 
@@ -18,7 +19,7 @@ const Finances: RenderComponent<typeof fetchContent> = memo(({ content: [overvie
   const [current, setCurrent] = useState(Storage.getStorage().userId);
 
   return (
-    <IonPage>
+    <Page>
       <Header title={t("finances.title")} />
       <IonContent>
         <Refresher onUpdate={onUpdate} />
@@ -33,7 +34,7 @@ const Finances: RenderComponent<typeof fetchContent> = memo(({ content: [overvie
         </Item>
         <FinancesOf overview={overview.find((child) => child.user_id == current)} history={history.filter((child) => child.user_id == current)} />
       </IonContent>
-    </IonPage>
+    </Page>
   );
 });
 

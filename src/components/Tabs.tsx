@@ -10,14 +10,15 @@ import i18next from "i18next";
 import { useTranslation } from "react-i18next";
 import NotifyListener from "./controllers/NotifyListener";
 import { useModal } from "./ui/Modals";
-import { SpinnerPage } from "./ui/Design";
 
 const Wrapper = <T extends object>(func: () => Promise<{ default: ComponentType<T> }>) => {
   const Render = lazy(func);
 
   return memo((props: T) => {
+    // no fallback page: a spinner <IonPage> here was animated in and then replaced by the real
+    // page (redraw on navigation); the current screen stays until the page code is loaded
     return (
-      <Suspense fallback={<SpinnerPage />}>
+      <Suspense fallback={null}>
         <Render {...props} />
       </Suspense>
     );

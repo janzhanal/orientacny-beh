@@ -1,4 +1,4 @@
-import { IonContent, IonPage, IonSelectOption } from "@ionic/react";
+import { IonContent, IonSelectOption } from "@ionic/react";
 import { memo } from "react";
 import { useTranslation } from "react-i18next";
 
@@ -7,6 +7,7 @@ import { useModal } from "@/components/ui/Modals";
 import { locales, setLocale } from "@/i18n";
 import { SystemApi } from "@/utils/api";
 import { Storage } from "@/utils/storage";
+import { Page } from "@/components/ui/Page";
 
 const Settings = memo(() => {
   const { t } = useTranslation();
@@ -25,7 +26,7 @@ const Settings = memo(() => {
   });
 
   return (
-    <IonPage>
+    <Page>
       <Header title={t("settings.title")} />
       <IonContent>
         <Item>
@@ -45,7 +46,7 @@ const Settings = memo(() => {
         </ItemLink>
         <ItemLink routerLink="/tabs/settings/about">{t("about.title")}</ItemLink>
       </IonContent>
-    </IonPage>
+    </Page>
   );
 });
 

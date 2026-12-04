@@ -1,4 +1,4 @@
-import { IonButton, IonButtons, IonContent, IonIcon, IonInputPasswordToggle, IonItem, IonModal, IonPage, IonPopover, IonSelect, IonSelectOption } from "@ionic/react";
+import { IonButton, IonButtons, IonContent, IonIcon, IonInputPasswordToggle, IonItem, IonModal, IonPopover, IonSelect, IonSelectOption } from "@ionic/react";
 import { memo, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useHistory } from "react-router-dom";
@@ -12,6 +12,7 @@ import { GeneralApi, SystemApi } from "@/utils/api";
 import { Storage } from "@/utils/storage";
 import { ellipsisVertical } from "ionicons/icons";
 import Content, { RenderComponent, StatelessForm } from "../controllers/Content";
+import { Page } from "@/components/ui/Page";
 
 export default () => {
   const { t } = useTranslation();
@@ -73,15 +74,9 @@ const Login: RenderComponent<typeof GeneralApi.clubs> = memo(({ content }) => {
   }, t("login.alertLoginError"));
 
   return (
-    <IonPage>
+    <Page>
       <div className="flex items-center justify-end gap-2 p-4">
-        <IonSelect
-          aria-label={t("settings.selectLanguage")}
-          interface="popover"
-          value={locale}
-          onIonChange={(event) => setLocale(event.detail.value)}
-          className="w-auto"
-        >
+        <IonSelect aria-label={t("settings.selectLanguage")} interface="popover" value={locale} onIonChange={(event) => setLocale(event.detail.value)} className="w-auto">
           {Object.entries(locales).map(([value, name]) => (
             <IonSelectOption key={value} value={value}>
               {name}
@@ -151,6 +146,6 @@ const Login: RenderComponent<typeof GeneralApi.clubs> = memo(({ content }) => {
           </IonContent>
         </IonModal>
       </IonContent>
-    </IonPage>
+    </Page>
   );
 });

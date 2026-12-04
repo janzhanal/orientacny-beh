@@ -11,7 +11,8 @@ import { Notifications } from "./notify";
 
 export const apiDomain = "members.eob.cz";
 export const apiVersion = 3;
-export const apiServer = `https://members.eob.cz/api/${import.meta.env.DEV ? "debug/" : ""}${apiVersion}`;
+// VITE_API_SERVER: other API, e.g. the local members_api e2e stack (http://localhost:10200/api/debug/3)
+export const apiServer = (import.meta.env as any).VITE_API_SERVER || `https://members.eob.cz/api/${import.meta.env.DEV ? "debug/" : ""}${apiVersion}`;
 
 const deviceNamePromise = Device.getInfo().then((info) => info.name || "");
 

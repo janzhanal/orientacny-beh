@@ -1,4 +1,4 @@
-import { IonButton, IonButtons, IonCheckbox, IonContent, IonIcon, IonPage } from "@ionic/react";
+import { IonButton, IonButtons, IonCheckbox, IonContent, IonIcon } from "@ionic/react";
 import { save } from "ionicons/icons";
 import { Capacitor } from "@capacitor/core";
 import { memo, useState } from "react";
@@ -13,6 +13,7 @@ import { Session, Storage } from "@/utils/storage";
 import { InputChangeEventDetail, IonInputCustomEvent, IonToggleCustomEvent, ToggleChangeEventDetail } from "@ionic/core";
 import { Store } from "pullstate";
 import Content, { RenderComponent, StatefulForm, useStatefulForm } from "../controllers/Content";
+import { Page } from "@/components/ui/Page";
 
 export default () => <Content Render={Notify} fetchContent={UserApi.notify} />;
 
@@ -40,7 +41,7 @@ const Notify: RenderComponent<typeof UserApi.notify> = memo(({ content }) => {
   }, t("notify.notifyUpdateError"));
 
   return (
-    <IonPage>
+    <Page>
       <Header defaultHref="/tabs/settings" title={t("notify.title")}>
         <IonButtons slot="end">
           <IonButton onClick={() => formRef.current?.submit()}>
@@ -51,7 +52,7 @@ const Notify: RenderComponent<typeof UserApi.notify> = memo(({ content }) => {
       <IonContent>
         <StatefulForm Render={NotifyForm} content={content} onSubmit={handleSubmit} />
       </IonContent>
-    </IonPage>
+    </Page>
   );
 });
 

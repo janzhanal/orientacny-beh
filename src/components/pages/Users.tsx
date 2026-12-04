@@ -1,4 +1,4 @@
-import { IonButton, IonButtons, IonContent, IonIcon, IonItem, IonPage, IonPopover, IonRippleEffect, IonSearchbar, SearchbarCustomEvent } from "@ionic/react";
+import { IonButton, IonButtons, IonContent, IonIcon, IonItem, IonPopover, IonRippleEffect, IonSearchbar, SearchbarCustomEvent } from "@ionic/react";
 import { ellipsisVertical } from "ionicons/icons";
 import { memo, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -9,6 +9,7 @@ import { normalize } from "@/utils";
 import { UserApi } from "@/utils/api";
 import { Session } from "@/utils/storage";
 import Content, { RenderComponent } from "../controllers/Content";
+import { Page } from "@/components/ui/Page";
 
 export default () => <Content Render={Users} fetchContent={UserApi.list} />;
 
@@ -37,7 +38,7 @@ const Users: RenderComponent<typeof UserApi.list> = memo(({ content, onUpdate })
   };
 
   return (
-    <IonPage>
+    <Page>
       <Header title={t("users.title")}>
         {Session.getRawState().policies.mng_big && (
           <IonButtons slot="end">
@@ -79,6 +80,6 @@ const Users: RenderComponent<typeof UserApi.list> = memo(({ content, onUpdate })
           </tbody>
         </table>
       </IonContent>
-    </IonPage>
+    </Page>
   );
 });
