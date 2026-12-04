@@ -1,7 +1,12 @@
 import i18next from "i18next";
 
+// The API returns MySQL datetimes ("2026-12-04 10:12:33"). Safari (iPhone) can't parse
+// the space-separated form and returns Invalid Date (shown as NaN), so use ISO "T".
+export const toDate = (value: string | number) =>
+  new Date(typeof value === "string" ? value.replace(/^(\d{4}-\d{2}-\d{2}) (\d)/, "$1T$2") : value);
+
 export const formatDate = (value: string | number) => {
-  const convert = new Date(value);
+  const convert = toDate(value);
 
   let result = `${convert.getDate()}. ${convert.getMonth() + 1}.`;
 
@@ -13,7 +18,7 @@ export const formatDate = (value: string | number) => {
 };
 
 export const formatTime = (value: string | number) => {
-  const convert = new Date(value);
+  const convert = toDate(value);
 
   return `${(convert.getHours() + "").padStart(2, "0")}:${(convert.getMinutes() + "").padStart(2, "0")}:${(convert.getSeconds() + "").padStart(2, "0")}`;
 };
@@ -23,7 +28,7 @@ export const formatDatetime = (value: string | number) => {
 };
 
 export const lazyDate = (value: string | number) => {
-  const date = new Date(value);
+  const date = toDate(value);
 
   const remainingDays = Math.ceil((+date - Date.now()) / 86400000);
   const possibleWeekday = date.toLocaleDateString("sk-SK", { weekday: "long" });
