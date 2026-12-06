@@ -38,7 +38,7 @@ const UserRacesContent = ({ content }: { content: Awaited<ReturnType<typeof User
 
   return content.map((child) => (
     <Item key={child.race_id} routerLink={`/tabs/races/${child.race_id}`}>
-      <h2>{child.name}</h2>
+      <h2 className="!text-lg leading-snug">{child.name}</h2>
       <p>{child.category || "-"}</p>
     </Item>
   ));
