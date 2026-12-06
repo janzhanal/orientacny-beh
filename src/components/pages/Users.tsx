@@ -1,3 +1,4 @@
+import { Capacitor } from "@capacitor/core";
 import { IonButton, IonButtons, IonContent, IonIcon, IonItem, IonPopover, IonRippleEffect, IonSearchbar, SearchbarCustomEvent } from "@ionic/react";
 import { ellipsisVertical } from "ionicons/icons";
 import { memo, useState } from "react";
@@ -47,7 +48,8 @@ const Users: RenderComponent<typeof UserApi.list> = memo(({ content, onUpdate })
             </IonButton>
             <IonPopover trigger="ellipsis" dismissOnSelect={true}>
               <IonContent>
-                <IonItem routerLink="/tabs/users/notify">{t("users.notify.title")}</IonItem>
+                {/* club-wide pushes go to an FCM topic that web push tokens are not subscribed to */}
+                {Capacitor.isNativePlatform() && <IonItem routerLink="/tabs/users/notify">{t("users.notify.title")}</IonItem>}
                 <IonItem routerLink="/tabs/users/statistics">{t("users.statistics.title")}</IonItem>
               </IonContent>
             </IonPopover>

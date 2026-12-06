@@ -1,3 +1,4 @@
+import { Capacitor } from "@capacitor/core";
 import { IonButton, IonButtons, IonContent, IonIcon, IonModal, IonRippleEffect, IonSelectOption } from "@ionic/react";
 import classNames from "classnames";
 import { bus, calendar, home, location } from "ionicons/icons";
@@ -117,7 +118,8 @@ const RaceDetail: RenderComponent<typeof fetchContent> = memo(({ content: [detai
             </div>
           </Spacing>
         </ItemGroup>
-        {Session.getRawState().policies.mng_big && <ItemLink routerLink={`/tabs/races/${race_id}/notify`}>{t("races.detail.writeNotify")}</ItemLink>}
+        {/* race pushes go to the club FCM topic, which web push tokens never join */}
+        {Capacitor.isNativePlatform() && Session.getRawState().policies.mng_big && <ItemLink routerLink={`/tabs/races/${race_id}/notify`}>{t("races.detail.writeNotify")}</ItemLink>}
         <ItemLink routerLink="#" onClick={() => handleSignin()}>
           {generateSignInLabel()}
         </ItemLink>
