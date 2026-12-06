@@ -158,6 +158,8 @@ export type UserNotify = {
   financial_limit: number;
   send_member_minus: boolean;
   send_internal_entry_expired: boolean;
+  // present only when the club database supports it (new API)
+  race_event_types?: { id: number; name: string; value: boolean }[];
 };
 
 export type UserNotifyUpdate = {
@@ -175,6 +177,7 @@ export type UserNotifyUpdate = {
   financial_limit: number;
   send_member_minus: boolean;
   send_internal_entry_expired: boolean;
+  race_event_types?: number;
 };
 
 export type UserDevice = {
@@ -422,10 +425,10 @@ export class SystemApi {
     });
   };
 
-  static fcm_token_update = (token: string) =>
-    Api.post(`/system/device/fcm_token`, {
+  static fcm_token_update = (token: string, applyDefaults = false) =>
+    Api.post<{ defaults_applied?: boolean }>(`/system/device/fcm_token`, {
       auth: true,
-      data: { token },
+      data: applyDefaults ? { token, apply_defaults: true } : { token },
     });
 
   static fcm_token_delete = () =>

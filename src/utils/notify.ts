@@ -21,16 +21,16 @@ export class Notifications {
   };
 
   // returns the registration token
-  static register = async (): Promise<string | undefined> => {
+  static register = async ({ applyDefaults = false }: { applyDefaults?: boolean } = {}): Promise<string | undefined> => {
     if (!Capacitor.isNativePlatform()) {
-      return this.registerWeb();
+      return this.registerWeb(applyDefaults);
     }
 
     await this.requestPermissions();
 
     const { token } = await FirebaseMessaging.getToken();
     await FirebaseMessaging.subscribeToTopic({ topic: getClub().clubname });
-    await SystemApi.fcm_token_update(token);
+    await SystemApi.fcm_token_update(token, applyDefaults);
     Storage.updateStorage((s) => {
       s.preferences.activeNotify = true;
     });
@@ -61,7 +61,7 @@ export class Notifications {
 
   // Web (browser / installed PWA). Notification permission must be requested directly in the
   // tap handler on iOS, see Notify.tsx; here it is only checked.
-  static registerWeb = async () => {
+  static registerWeb = async (applyDefaults = false) => {
     if (!isWebPushConfigured) {
       throw i18next.t("notify.webNotConfigured");
     }
@@ -82,7 +82,7 @@ export class Notifications {
 
     // club-wide (topic) notifications need the API to subscribe web tokens, see README
     if (!isWebPushTestMode) {
-      await SystemApi.fcm_token_update(token);
+      await SystemApi.fcm_token_update(token, applyDefaults);
     }
 
     Storage.updateStorage((s) => {

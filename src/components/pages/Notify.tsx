@@ -9,6 +9,7 @@ import { useModal } from "@/components/ui/Modals";
 import { UserApi, UserNotify as UserNotifyType } from "@/utils/api";
 import { isWebPushTestMode } from "@/utils/firebase";
 import { Notifications } from "@/utils/notify";
+import { flagsToMask } from "@/utils/notifyForm";
 import { Session, Storage } from "@/utils/storage";
 import { InputChangeEventDetail, IonInputCustomEvent, IonToggleCustomEvent, ToggleChangeEventDetail } from "@ionic/core";
 import { Store } from "pullstate";
@@ -32,8 +33,11 @@ const Notify: RenderComponent<typeof UserApi.notify> = memo(({ content }) => {
     const data = structuredClone(readonly);
 
     // but cloning data will weirdly cast objects to numbers, so we need to read values from readonly
-    for (const key of ["notify_type", "race_types", "rankings", "send_changes_data", "send_finances_data"]) {
-      data[key] = readonly[key].filter((child: any) => child.value).reduce((a: number, b: any) => a | b.id, 0);
+    // race_event_types exists only with the new API
+    const maskKeys = ["notify_type", "race_types", "rankings", "send_changes_data", "send_finances_data"];
+    if (readonly.race_event_types) maskKeys.push("race_event_types");
+    for (const key of maskKeys) {
+      data[key] = flagsToMask(readonly[key]);
     }
 
     await UserApi.notify_update(data);
@@ -60,6 +64,7 @@ export const NotifyForm = ({ store }: { store: Store<UserNotifyType> }) => {
   const { t } = useTranslation();
   const state = store.useState();
   const { actionFeedbackModal } = useModal();
+  const formRef = useStatefulForm();
 
   const allowNotify = Storage.useStorage((s) => s.preferences.activeNotify);
   const [testToken, setTestToken] = useState<string>();
@@ -68,8 +73,12 @@ export const NotifyForm = ({ store }: { store: Store<UserNotifyType> }) => {
     try {
       if (event.target.checked) {
         await permission;
-        const token = await Notifications.register();
+        const token = await Notifications.register({ applyDefaults: true });
         if (isWebPushTestMode) setTestToken(token);
+        // the server may have applied defaults; reload so a later Save does not overwrite them
+        const fresh = await UserApi.notify();
+        store.replace(fresh);
+        formRef.current?.acceptChanges();
       } else {
         await Notifications.unregister();
       }
@@ -178,6 +187,13 @@ export const NotifyForm = ({ store }: { store: Store<UserNotifyType> }) => {
           </Spacing>
         </Drawer>
       </ItemGroup>
+      {state.race_event_types && (
+        <Drawer active={state.send_races || state.send_changes}>
+          <ItemGroup title={t("notify.raceEventType")}>
+            <Checkboxes content={state.race_event_types} name="race_event_types" />
+          </ItemGroup>
+        </Drawer>
+      )}
       <ItemGroup title={t("notify.dateChange")}>
         <Toggle name="send_changes" checked={state.send_changes} onIonChange={handleChange}>
           {t("notify.notifyAboutDateChange")}

@@ -111,6 +111,7 @@ export default {
     notifyDeadlineDaysBefore: "Koľko dní pred termínom ma upozorniť ({{min}} - {{max}})",
     notifyAboutTheseRaceTypes: "Upozorniť ma na tieto typy pretekov:",
     notifyAboutTheseRankings: "Upozorniť ma na preteky z tohto rebríčka:",
+    raceEventType: "Typ akcie",
     dateChange: "Zmeny termínu",
     notifyAboutDateChange: "Upozorniť ma na zmeny termínu",
     finances: "Financie",
