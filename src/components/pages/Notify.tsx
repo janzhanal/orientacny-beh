@@ -89,9 +89,9 @@ export const NotifyForm = ({ store }: { store: Store<UserNotifyType> }) => {
   };
 
   const handleChange = (event: IonInputCustomEvent<InputChangeEventDetail> | IonToggleCustomEvent<ToggleChangeEventDetail>) => {
-    const { name, value } = event.target;
-
-    console.log("changing", name, value);
+    const { name } = event.target;
+    // IonToggle's `value` is its static form value ("on"); its state is `checked`
+    const value = "checked" in event.detail ? event.detail.checked : event.target.value;
 
     store.update((s) => {
       (s as any)[name] = value;
