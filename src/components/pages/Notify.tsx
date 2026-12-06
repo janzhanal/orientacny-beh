@@ -76,9 +76,14 @@ export const NotifyForm = ({ store }: { store: Store<UserNotifyType> }) => {
         const token = await Notifications.register({ applyDefaults: true });
         if (isWebPushTestMode) setTestToken(token);
         // the server may have applied defaults; reload so a later Save does not overwrite them
-        const fresh = await UserApi.notify();
-        store.replace(fresh);
-        formRef.current?.acceptChanges();
+        // registration already succeeded, so a failed reload must not undo the toggle
+        try {
+          const fresh = await UserApi.notify();
+          store.replace(fresh);
+          formRef.current?.acceptChanges();
+        } catch (reloadError) {
+          console.warn("Reloading notification settings after enabling push failed", reloadError);
+        }
       } else {
         await Notifications.unregister();
       }
