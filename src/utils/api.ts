@@ -108,6 +108,7 @@ export type UserDetail = {
   sort_name: string;
   reg: string;
   si_chip: number;
+  phone?: string | null; // only in /user/list, API with members_api#20
   chief_id: number | null;
   chief_pay: number | null;
 };
