@@ -112,6 +112,20 @@ export type UserDetail = {
   chief_pay: number | null;
 };
 
+export type UserContact = {
+  user_id: number;
+  name: string;
+  surname: string;
+  sort_name: string;
+  email: string | null;
+  address: string | null;
+  city: string | null;
+  postal_code: string | null;
+  phone: string | null;
+  phone_home: string | null;
+  phone_work: string | null;
+};
+
 export type UserPolicies = { policy_adm: boolean; policy_adm_small: boolean; policy_news: boolean; policy_regs: boolean; policy_fin: boolean; policy_mng_big: boolean; policy_mng_small: boolean };
 
 export type UserProfile = {
@@ -196,6 +210,7 @@ export type UserStatistic = {
 
 export class UserApi {
   static detail = (user_id: number) => Api.get<UserDetail>(`/user/${user_id}`, { auth: true });
+  static contact = (user_id: number) => Api.get<UserContact>(`/user/${user_id}/contact`, { auth: true });
   static managing = (user_id: number) =>
     Api.get<UserDetail[]>(`/user/${user_id}/managing`, {
       auth: true,
