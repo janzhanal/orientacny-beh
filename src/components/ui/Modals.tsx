@@ -1,9 +1,11 @@
 import { AlertButton, AlertOptions, OverlayEventDetail } from "@ionic/core";
 import { ToastOptions, useIonAlert, useIonLoading, useIonToast } from "@ionic/react";
+import i18next from "i18next";
 import { useCallback, useMemo, useRef } from "react";
 
-const CancelButton: AlertButton = { text: "Zrušiť", role: "cancel" };
-const OKButton: AlertButton = { text: "OK", role: "ok" };
+// resolved on use, so the buttons follow the current language
+const cancelButton = (): AlertButton => ({ text: i18next.t("basic.cancel"), role: "cancel" });
+const okButton = (): AlertButton => ({ text: i18next.t("basic.ok"), role: "ok" });
 
 const buttonDismissed = <T,>(event: CustomEvent<OverlayEventDetail<T>>) => event.detail.role === "ok";
 
@@ -44,15 +46,15 @@ export const useModal = () => {
   );
 
   const alertModal = useCallback(
-    (message: string, header?: string) => modal({ header: header || message, message: (header && message) || "", buttons: [OKButton] }).then((event) => buttonDismissed(event)),
+    (message: string, header?: string) => modal({ header: header || message, message: (header && message) || "", buttons: [okButton()] }).then((event) => buttonDismissed(event)),
     [modal]
   );
   const errorModal = useCallback(
-    (message: string, header?: string) => modal({ header: header || message, message: (header && message) || "", buttons: [OKButton] }).then((event) => buttonDismissed(event)),
+    (message: string, header?: string) => modal({ header: header || message, message: (header && message) || "", buttons: [okButton()] }).then((event) => buttonDismissed(event)),
     [modal]
   );
   const confirmModal = useCallback(
-    (message: string, header?: string) => modal({ header: header || message, message: (header && message) || "", buttons: [CancelButton, OKButton] }).then((event) => buttonDismissed(event)),
+    (message: string, header?: string) => modal({ header: header || message, message: (header && message) || "", buttons: [cancelButton(), okButton()] }).then((event) => buttonDismissed(event)),
     [modal]
   );
   const toastModal = useCallback((message: string) => toast({ message, duration: 3000 }), [toast]);

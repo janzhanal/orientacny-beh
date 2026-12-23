@@ -289,6 +289,8 @@ export default {
     },
   },
   basic: {
+    ok: "OK",
+    cancel: "Zrušiť",
     signIn: "Prihlásiť sa",
     signOut: "Odhlásiť sa",
     member: "Člen",
