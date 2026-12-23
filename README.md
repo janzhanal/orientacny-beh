@@ -103,8 +103,13 @@ pnpm run lint
 
 Playwright tests run the production build of the app (Pixel 7 emulation) against a local
 [members_api](https://github.com/OMembers/members_api) e2e stack. Nothing runs on the host except
-Docker: install, build and tests happen in the Playwright container, and no request ever reaches
-`members.eob.cz` (the suite aborts those and fails).
+Docker: install, build and tests happen in the Playwright container. The build goes to `e2e/dist`
+(your `dist/` is untouched). Production cannot be reached: the container resolves `members.eob.cz`
+to 127.0.0.1 (`--add-host`, covers the page and Node), service workers are blocked in the tests, and
+the suite additionally aborts and fails on any page request to that host.
+
+Two projects run: `e2e` (current club data and API) and `e2elegacy` (legacy club data plus an older
+API response shape, simulated: the real responses without `entry_deadlines` and `finances_enabled`).
 
 **Prerequisites**
 
@@ -139,7 +144,9 @@ The host has no Node, so there is no local viewer: open `e2e/test-results/<test>
   when members_api `HEAD` differs from `upstream/main`, or when the fetch fails: the suite tests
   against whatever is checked out, so check which members_api branch and commit the run printed.
 - The finances-off test is skipped against an API without `finances_enabled` in `/user/policies`
-  (the app keeps working there, only the tab cannot be hidden).
+  (the app keeps working there, only the tab cannot be hidden); `e2elegacy` checks that the tab stays
+  when the field is missing.
+- Type-check the e2e code in the container: `pnpm exec tsc -p e2e/tsconfig.json --noEmit`.
 - `E2E_NO_API_SERVER=1 bash e2e/run.sh` builds without `VITE_API_SERVER`; it must fail on the
   production guard. Debug switch only.
 

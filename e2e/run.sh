@@ -12,7 +12,8 @@ if ! docker info >/dev/null 2>&1; then
 fi
 
 MEMBERS_API_DIR="$(cd "${MEMBERS_API_DIR:-$ROOT/../members_api}" 2>/dev/null && pwd)" || { echo "members_api checkout not found (set MEMBERS_API_DIR)" >&2; exit 1; }
-export MEMBERS_DIR="$(cd "${MEMBERS_DIR:-$ROOT/../members}" 2>/dev/null && pwd)" || { echo "members checkout not found (set MEMBERS_DIR)" >&2; exit 1; }
+MEMBERS_DIR="$(cd "${MEMBERS_DIR:-$ROOT/../members}" 2>/dev/null && pwd)" || { echo "members checkout not found (set MEMBERS_DIR)" >&2; exit 1; }
+export MEMBERS_DIR
 
 ref() { echo "$1: $(git -C "$2" rev-parse --abbrev-ref HEAD) @ $(git -C "$2" rev-parse --short HEAD)"; }
 ref members_api "$MEMBERS_API_DIR"
@@ -43,9 +44,10 @@ fi
 
 docker build -q -t orientacny-beh-e2e -f e2e/Dockerfile e2e >/dev/null || exit 1
 
-# first run only (devDependency not yet in package.json): E2E_ADD_PLAYWRIGHT=1
-docker run --rm --network members-api-e2e_default \
-  -e CI=true -e E2E_ADD_PLAYWRIGHT -e E2E_NO_API_SERVER -e E2E_API_URL \
+# production never resolves from the container (page, service worker and Node alike): members.eob.cz -> 127.0.0.1
+docker run --rm --init --ipc=host --network members-api-e2e_default \
+  --add-host members.eob.cz:127.0.0.1 \
+  -e CI=true -e E2E_NO_API_SERVER -e E2E_API_URL \
   -v "$ROOT":/app -v orientacny-beh-e2e-node-modules:/app/node_modules \
   orientacny-beh-e2e bash e2e/container.sh "$@"
 exit $?
