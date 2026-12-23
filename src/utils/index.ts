@@ -5,30 +5,7 @@ export const parseDates = (dates: string[]) => {
   return dates.map((date) => new Date(date).setUTCHours(0, 0, 0, 0));
 };
 
-export class EntriesHelper {
-  entries: number[];
-  today: number;
-
-  constructor(entries: string[]) {
-    this.entries = entries.map((child) => new Date(child).setUTCHours(0, 0, 0, 0)).sort((a, b) => a - b);
-    this.today = new Date().setUTCHours(0, 0, 0, 0);
-  }
-
-  isExpired = () => {
-    if (!this.entries.length) {
-      return false;
-    }
-
-    if (this.entries[0] === 0) {
-      return false;
-    }
-
-    return this.entries[this.entries.length - 1] < this.today;
-  };
-
-  currentEntryIndex = () => this.entries.findIndex((child) => child >= this.today) + 1;
-  currentEntry = () => this.entries.find((child) => child >= this.today);
-}
+export { EntriesHelper } from "./entries";
 
 export const normalize = (value: string) =>
   value

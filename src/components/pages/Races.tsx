@@ -42,7 +42,7 @@ const Races: RenderComponent<typeof RaceApi.list> = memo(({ content, onUpdate })
         {content.map((child) => (
           <Item key={child.race_id} routerLink={`/tabs/races/${child.race_id}`}>
             <h2 className={classNames("text-lg! leading-snug", child.cancelled && "line-through")}>{child.name}</h2>
-            {new EntriesHelper(child.entries).isExpired() && <span className="text-error">{t("races.detail.alertDeadlineExpiredTitle")}</span>}
+            {new EntriesHelper(child.entries, child.entry_deadlines).isExpired() && <span className="text-error">{t("races.detail.alertDeadlineExpiredTitle")}</span>}
             <div className="grid grid-cols-[auto_1fr] gap-x-4">
               <IonIcon icon={calendar} color="primary" className="self-center" />
               {lazyDates(child.dates)}

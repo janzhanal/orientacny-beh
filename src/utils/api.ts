@@ -286,6 +286,8 @@ export type Race = {
   race_id: number;
   dates: string[];
   entries: string[];
+  // exact deadline moments; older APIs do not send them
+  entry_deadlines?: string[];
   name: string;
   cancelled: boolean;
   club: string;

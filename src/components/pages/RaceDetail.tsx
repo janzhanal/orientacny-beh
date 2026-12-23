@@ -51,7 +51,7 @@ const RaceDetail: RenderComponent<typeof fetchContent> = memo(({ content: [detai
 
   const isUserSignedIn = relations.find((child) => child.user_id == Storage.getStorage().userId)!.is_signed_in;
   const childrenSignedIn = relations.filter((child) => child.is_signed_in);
-  const entries = new EntriesHelper(detail.entries);
+  const entries = new EntriesHelper(detail.entries, detail.entry_deadlines);
 
   const generateSignInLabel = () => {
     if (detail.cancelled) {
