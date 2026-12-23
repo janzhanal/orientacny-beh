@@ -127,17 +127,17 @@ bash e2e/run.sh e2e/tests/races.spec.ts --project=e2e
 **Stack lifecycle.** If the members_api stack (compose project `members-api-e2e`) is not running,
 `run.sh` starts it and removes it (`down -v`) on exit, also on failure. If it is already running,
 it is reused and left running; fixtures are re-seeded on every run, so repeated runs are fine.
-The API port defaults to 10200 (`E2E_API_PORT` when you start the stack yourself).
+`E2E_API_PORT` (default 10200) is only members_api's compose setting for the API's host port; the app tests reach the API over the Docker network and ignore it.
 
 **Failed tests.** Traces are kept in `e2e/test-results/` (HTML report in `e2e/playwright-report/`).
-Open one with `pnpm exec playwright show-trace <trace.zip>` inside the container, or upload it to
+The host has no Node, so there is no local viewer: open `e2e/test-results/<test>/trace.zip` at
 [trace.playwright.dev](https://trace.playwright.dev).
 
 **Good to know**
 
 - `run.sh` prints the branch and commit of `../members_api` and `../members`. It warns (does not stop)
   when members_api `HEAD` differs from `upstream/main`, or when the fetch fails: the suite tests
-  against whatever is checked out, so check the ref before trusting a result.
+  against whatever is checked out, so check which members_api branch and commit the run printed.
 - The finances-off test is skipped against an API without `finances_enabled` in `/user/policies`
   (the app keeps working there, only the tab cannot be hidden).
 - `E2E_NO_API_SERVER=1 bash e2e/run.sh` builds without `VITE_API_SERVER`; it must fail on the
