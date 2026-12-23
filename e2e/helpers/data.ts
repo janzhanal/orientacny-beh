@@ -10,3 +10,9 @@ export const USERS = {
 export type UserKey = keyof typeof USERS;
 
 export const API = process.env.E2E_API_URL ?? "http://api/api/debug/3";
+
+export const RACES = { open: 9701, expired: 9702, cancelled: 9703, training: 9704, camp: 9705 } as const;
+
+export type RaceKey = keyof typeof RACES;
+
+export const raceName = (key: RaceKey) => `App E2E ${key}`;

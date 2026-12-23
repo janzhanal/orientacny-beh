@@ -65,6 +65,36 @@ try {
         }
     }
 
+    // --- races (tst_zavod: exact deadlines; lgc_zavod: legacy, deadlines are local midnights) ---
+    $tz = new DateTimeZone("Europe/Prague");
+    $at = fn(string $value): int => (new DateTimeImmutable($value, $tz))->getTimestamp();
+    $now = time();
+    $races = [
+        // id => [key, typ0, cancelled, exact deadline, legacy deadline]
+        9701 => ["open", "Z", 0, $now + 3 * 86400, $at("today +5 days")],
+        9702 => ["expired", "Z", 0, $now - 3600, $at("today -2 days")],
+        9703 => ["cancelled", "Z", 1, $now + 3 * 86400, $at("today +5 days")],
+        9704 => ["training", "T", 0, $now + 3 * 86400, $at("today +5 days")],
+        9705 => ["camp", "S", 0, $now + 3 * 86400, $at("today +5 days")],
+    ];
+    foreach (["tst_zavod" => 3, "lgc_zavod" => 4] as $table => $deadlineIndex) {
+        $hasTyp0 = $db->query("SHOW COLUMNS FROM `$table` LIKE 'typ0'")->fetch_assoc() !== null;
+        foreach ($races as $id => $race) {
+            $fields = [
+                "id" => $id, "nazev" => "App E2E {$race[0]}", "typ" => "ob", "kategorie" => "H21;D21", "poznamka" => "",
+                "vedouci" => 0, "poslano" => 0, "modify_flag" => 0, "oddil" => "E2E",
+                "prihlasky" => 1, "transport" => 0, "ubytovani" => 0, "cancelled" => $race[2],
+                "datum" => $at("today +10 days"), "prihlasky1" => $race[$deadlineIndex],
+            ];
+            if ($hasTyp0) $fields["typ0"] = $race[1];
+            $columns = implode(", ", array_map(fn($c) => "`$c`", array_keys($fields)));
+            q("INSERT INTO `$table` ($columns) VALUES (" . implode(", ", array_fill(0, count($fields), "?")) . ")", ...array_values($fields));
+        }
+    }
+    foreach (["tst_zavxus", "lgc_zavxus"] as $table) {
+        q("INSERT INTO `$table` (id_zavod, id_user, kat, termin, transport, ubytovani) VALUES (9704, 9601, 'H21', 1, 0, 0)");
+    }
+
     echo "app e2e seed: " . count($users) . " users, " . count(array_filter($users, fn($u) => $u[0] !== null)) . " accounts\n";
 } catch (Throwable $e) {
     fwrite(STDERR, "app e2e seed failed: " . $e->getMessage() . "\n");
