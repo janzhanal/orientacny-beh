@@ -1,0 +1,12 @@
+export const PASSWORD = "app-e2e-pass";
+
+export const USERS = {
+  member: { id: 9601, login: "app_member" },
+  manager: { id: 9602, login: "app_manager" },
+  fin: { id: 9603, login: "app_fin" },
+  other: { id: 9604, login: null },
+} as const;
+
+export type UserKey = keyof typeof USERS;
+
+export const API = process.env.E2E_API_URL ?? "http://api/api/debug/3";

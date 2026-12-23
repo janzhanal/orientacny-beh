@@ -12,7 +12,8 @@
     "android:clean": "cd ./android && ./gradlew clean && cd ..",
     "android:open": "cap sync && cap open android",
     "android:live": "echo \"\\033[31mPlease run vite server on 5173.\\033[0m\" && adb reverse tcp:5173 tcp:5173 && cap run android -l --port 5173 --host localhost",
-    "test": "jest"
+    "test": "jest",
+    "e2e": "bash e2e/run.sh"
   },
   "dependencies": {
     "@capacitor-firebase/messaging": "^8.3.0",
@@ -40,6 +41,7 @@
   "devDependencies": {
     "@capacitor/cli": "^8.6.3",
     "@eslint/js": "^9.39.5",
+    "@playwright/test": "1.59.1",
     "@tailwindcss/postcss": "^4.3.3",
     "@tailwindcss/vite": "^4.3.3",
     "@tsconfig/vite-react": "^8.1.1",
