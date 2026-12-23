@@ -1,6 +1,6 @@
 import type { Locator, Page } from "@playwright/test";
 import cs from "../../src/i18n/resources/cs";
-import { gotoTab, login } from "../helpers/app";
+import { activePage, gotoTab, login } from "../helpers/app";
 import { apiGet, apiToken } from "../helpers/api";
 import type { UserKey } from "../helpers/data";
 import { expect, test } from "../helpers/fixtures";
@@ -10,7 +10,7 @@ const n = cs.notify;
 type NotifyApi = { send_news: boolean; send_races: boolean; days_before: number; race_event_types?: unknown[] };
 
 // Ionic keeps the settings page in the DOM behind the notify page: scope to the visible one
-const notifyPage = (page: Page) => page.locator(".ion-page:not(.ion-page-hidden)").filter({ hasText: n.thisDevice }).last();
+const notifyPage = (page: Page) => activePage(page, n.thisDevice);
 
 async function openNotify(page: Page, club: string, user: UserKey) {
   await login(page, club, user);

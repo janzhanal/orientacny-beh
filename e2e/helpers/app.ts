@@ -1,4 +1,4 @@
-import { expect, type Page } from "@playwright/test";
+import { expect, type Locator, type Page } from "@playwright/test";
 import cs from "../../src/i18n/resources/cs";
 import { PASSWORD, USERS, type UserKey } from "./data";
 
@@ -52,4 +52,10 @@ export async function logout(page: Page): Promise<void> {
 export async function gotoTab(page: Page, tab: "races" | "finances" | "users" | "settings"): Promise<void> {
   await page.locator(`ion-tab-button[tab=${tab}]`).click();
   await page.waitForURL(`**/tabs/${tab}`);
+}
+
+// Ionic keeps previous pages in the DOM (hidden): the visible page, optionally the one containing `hasText`
+export function activePage(page: Page, hasText?: string | RegExp): Locator {
+  const pages = page.locator(".ion-page:not(.ion-page-hidden)");
+  return (hasText === undefined ? pages : pages.filter({ hasText })).last();
 }
