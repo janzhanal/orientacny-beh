@@ -16,3 +16,5 @@ export const RACES = { open: 9701, expired: 9702, cancelled: 9703, training: 970
 export type RaceKey = keyof typeof RACES;
 
 export const raceName = (key: RaceKey) => `App E2E ${key}`;
+
+export const PAYMENTS = { a: 9801, b: 9802, withNote: 9803, other: 9804 } as const;

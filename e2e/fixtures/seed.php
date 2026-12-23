@@ -98,6 +98,20 @@ try {
         q("INSERT INTO `$table` (id_zavod, id_user, kat, termin, transport, ubytovani) VALUES (9704, 9601, 'H21', 1, 0, 0)");
     }
 
+    // --- payments (tst_finance; editor app_fin, race 9701) ---
+    // id => [user, amount, note]
+    $payments = [
+        9801 => [9601, -100, "App E2E note a"],
+        9802 => [9601, -200, "App E2E note b"],
+        9803 => [9601, 300, "App E2E note"],
+        9804 => [9604, -50, "App E2E note other"],
+    ];
+    foreach ($payments as $id => [$user, $amount, $note]) {
+        $fields = ["id" => $id, "id_users_editor" => 9603, "id_users_user" => $user, "id_zavod" => 9701, "amount" => $amount, "date" => date("Y-m-d"), "note" => $note];
+        $columns = implode(", ", array_map(fn($c) => "`$c`", array_keys($fields)));
+        q("INSERT INTO tst_finance ($columns) VALUES (" . implode(", ", array_fill(0, count($fields), "?")) . ")", ...array_values($fields));
+    }
+
     echo "app e2e seed: " . count($users) . " users, " . count(array_filter($users, fn($u) => $u[0] !== null)) . " accounts\n";
 } catch (Throwable $e) {
     fwrite(STDERR, "app e2e seed failed: " . $e->getMessage() . "\n");
