@@ -10,11 +10,12 @@ export async function login(page: Page, club: string, user: UserKey): Promise<vo
   // the app offers to set up notifications right after login; decline so the page is usable
   const alert = page.locator("ion-alert").filter({ hasText: cs.login.alertSetupNotifyTitle });
   await expect(alert).toBeVisible();
-  await alert.getByRole("button", { name: "Zrušiť" }).click();
+  await alert.getByRole("button", { name: cs.basic.cancel }).click();
   await expect(alert).toBeHidden();
 }
 
-export async function submitLogin(page: Page, club: string, login: string, password: string): Promise<void> {
+// opens the login page with the club chosen and the terms accepted; nothing typed yet
+export async function openLogin(page: Page, club: string): Promise<void> {
   await page.goto("/");
   await page.waitForURL("**/login");
 
@@ -28,16 +29,16 @@ export async function submitLogin(page: Page, club: string, login: string, passw
   await page.locator("ion-alert").getByText(`(${club})`).click();
   await page.locator("ion-alert").getByRole("button", { name: "OK" }).click();
 
-  await page.locator("ion-input[name=username] input").fill(login);
-  await page.locator("ion-input[name=password] input").fill(password);
-  // submit only once the form reads the typed values back (Ionic re-renders the inputs while typing)
-  const formValue = (name: string) => page.evaluate((n) => ((document.querySelector("form")!.elements as any)[n] as { value: string }).value, name);
-  await expect.poll(() => formValue("username")).toBe(login);
-  await expect.poll(() => formValue("password")).toBe(password);
   // click the box itself: the label text contains the terms link
   const terms = page.locator("ion-checkbox");
   await terms.locator(".checkbox-icon").click();
   await expect(terms).toHaveAttribute("aria-checked", "true");
+}
+
+export async function submitLogin(page: Page, club: string, login: string, password: string): Promise<void> {
+  await openLogin(page, club);
+  await page.locator("ion-input[name=username] input").fill(login);
+  await page.locator("ion-input[name=password] input").fill(password);
   await page.getByRole("button", { name: cs.login.login }).click();
 }
 

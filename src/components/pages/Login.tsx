@@ -19,6 +19,14 @@ export default () => {
   return <Content Render={Login} fetchContent={GeneralApi.clubs} errorText={t("login.clubsLoadError")} />;
 };
 
+// Ionic's IonInput can leave a disabled clone of its native input next to the real one while typing;
+// the form then holds two fields of the same name and `elements.<name>.value` is "" on the collection
+const fieldValue = (elements: HTMLFormControlsCollection, name: string): string => {
+  const field = elements.namedItem(name);
+  const inputs = field instanceof RadioNodeList ? Array.from(field) : [field];
+  return (inputs.find((input) => input instanceof HTMLInputElement && !input.disabled) as HTMLInputElement | undefined)?.value ?? "";
+};
+
 const Login: RenderComponent<typeof GeneralApi.clubs> = memo(({ content }) => {
   const { t } = useTranslation();
 
@@ -44,13 +52,13 @@ const Login: RenderComponent<typeof GeneralApi.clubs> = memo(({ content }) => {
   // sort clubs by fullname
   content = sort(content, (value) => value.fullname.toLowerCase());
 
-  const handleSubmit = actionFeedbackModal(async (elements: any) => {
+  const handleSubmit = actionFeedbackModal(async (elements: HTMLFormControlsCollection) => {
     if (!termsAccepted) throw t("login.acceptTerms");
 
     const data = {
-      username: elements.username.value,
-      password: elements.password.value,
-      clubname: elements.clubname.value,
+      username: fieldValue(elements, "username"),
+      password: fieldValue(elements, "password"),
+      clubname: fieldValue(elements, "clubname"),
     };
 
     if (data.username === "") throw t("login.fillUsername");
