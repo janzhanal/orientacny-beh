@@ -1,6 +1,6 @@
 import type { Page } from "@playwright/test";
 import cs from "../../src/i18n/resources/cs";
-import { gotoTab, login } from "../helpers/app";
+import { activePage, gotoTab, login } from "../helpers/app";
 import { RACES, USERS, raceName, type RaceKey } from "../helpers/data";
 import { expect, test } from "../helpers/fixtures";
 
@@ -16,6 +16,14 @@ async function openRace(page: Page, key: RaceKey) {
 // the sign-up row of the race detail (the race list stays in the DOM behind it, so match on its router-link="#")
 const signUpControl = (page: Page, text: string) => page.locator("ion-item[router-link='#']").filter({ hasText: text });
 
+// a day `daysFromNow` ahead as the app renders it (Prague, "D. M." plus the year when it is not the current one)
+function shownDate(daysFromNow: number): string {
+  const parts = (date: Date) => Object.fromEntries(new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/Prague", day: "numeric", month: "numeric", year: "numeric" }).formatToParts(date).map((part) => [part.type, part.value]));
+  const day = parts(new Date(Date.now() + daysFromNow * 86400000));
+  const year = parts(new Date()).year;
+  return `${Number(day.day)}. ${Number(day.month)}.` + (day.year === year ? "" : ` ${day.year}`);
+}
+
 test.beforeEach(async ({ page, club }) => {
   await login(page, club, "member");
 });
@@ -26,10 +34,14 @@ test("race list shows the seeded events", async ({ page }) => {
   }
 });
 
-test("open race detail shows date, deadline and categories", async ({ page }) => {
+test("open race detail shows date, deadline and categories", async ({ page, club }) => {
   await openRace(page, "open");
-  // the sign-up control shows the deadline and the term
+  // the race happens 10 days from today
+  await expect(activePage(page, raceName("open"))).toContainText(shownDate(10));
+
+  // the sign-up control shows the deadline (seed: current club in 3 days, legacy club in 5 days) and the term
   const control = signUpControl(page, detail.signInDeadline);
+  await expect(control).toContainText(shownDate(club === "e2e" ? 3 : 5));
   await expect(control).toContainText(detail.signInDeadlineNumber.replace("{{number}}", "1"));
   await expect(control).not.toContainText(detail.signInNoDeadline);
 
