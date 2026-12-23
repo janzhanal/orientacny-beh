@@ -127,7 +127,7 @@ export type UserContact = {
   phone_work: string | null;
 };
 
-export type UserPolicies = { policy_adm: boolean; policy_adm_small: boolean; policy_news: boolean; policy_regs: boolean; policy_fin: boolean; policy_mng_big: boolean; policy_mng_small: boolean };
+export type UserPolicies = { policy_adm: boolean; policy_adm_small: boolean; policy_news: boolean; policy_regs: boolean; policy_fin: boolean; policy_mng_big: boolean; policy_mng_small: boolean; finances_enabled?: boolean };
 
 export type UserProfile = {
   user_id: number;

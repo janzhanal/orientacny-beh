@@ -68,6 +68,8 @@ export default memo(() => {
           news: policies.policy_news,
           regs: policies.policy_regs,
           fin: policies.policy_fin,
+          // older APIs do not send the field: keep the tab
+          finances: policies.finances_enabled !== false,
           mng_big: policies.policy_mng_big,
           mng_small: policies.policy_mng_small,
         };
@@ -88,6 +90,7 @@ export default memo(() => {
 
 const Tabs = memo(() => {
   const { t } = useTranslation();
+  const financesEnabled = Session.useState((s) => s.policies.finances);
 
   return (
     <IonTabs>
@@ -118,10 +121,12 @@ const Tabs = memo(() => {
           <IonIcon icon={trailSign} />
           <IonLabel>{t("races.title")}</IonLabel>
         </IonTabButton>
-        <IonTabButton tab="finances" href="/tabs/finances">
-          <IonIcon src={payments} />
-          <IonLabel>{t("finances.title")}</IonLabel>
-        </IonTabButton>
+        {financesEnabled && (
+          <IonTabButton tab="finances" href="/tabs/finances">
+            <IonIcon src={payments} />
+            <IonLabel>{t("finances.title")}</IonLabel>
+          </IonTabButton>
+        )}
         <IonTabButton tab="users" href="/tabs/users">
           <IonIcon src={people} />
           <IonLabel>{t("users.title")}</IonLabel>

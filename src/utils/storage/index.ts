@@ -87,6 +87,7 @@ type SessionType = {
     news: boolean;
     regs: boolean;
     fin: boolean;
+    finances: boolean;
     mng_small: boolean;
     mng_big: boolean;
   };
@@ -102,6 +103,7 @@ export const Session = new Store<SessionType>({
     news: false,
     regs: false,
     fin: false,
+    finances: true,
     mng_small: false,
     mng_big: false,
   },
