@@ -25,6 +25,9 @@ try {
     // same schema guard as members_api tests/e2e/run.php (the legacy club's lgc_xmailinfo keeps the old shape)
     q("ALTER TABLE tst_xmailinfo ADD COLUMN IF NOT EXISTS typ0 INT UNSIGNED NOT NULL DEFAULT 63, ADD COLUMN IF NOT EXISTS push_defaults TINYINT(1) UNSIGNED NOT NULL DEFAULT 0");
 
+    // legacy club models members >= 3.4.1.646 (has notify_type); the API e2e init creates lgc_xmailinfo before adding that column to tst_xmailinfo
+    q("ALTER TABLE lgc_xmailinfo ADD COLUMN IF NOT EXISTS notify_type TINYINT(1) UNSIGNED NOT NULL DEFAULT 1");
+
     $cars = $db->query("SHOW TABLES LIKE 'tst_race_cars'")->fetch_assoc() !== null;
     if ($cars) {
         q("DELETE p FROM tst_race_car_people p JOIN tst_race_cars c ON c.id = p.id_car WHERE c.id_zavod BETWEEN 9701 AND 9749");
