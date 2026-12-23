@@ -99,6 +99,50 @@ pnpm run test
 pnpm run lint
 ```
 
+## E2E tests
+
+Playwright tests run the production build of the app (Pixel 7 emulation) against a local
+[members_api](https://github.com/OMembers/members_api) e2e stack. Nothing runs on the host except
+Docker: install, build and tests happen in the Playwright container, and no request ever reaches
+`members.eob.cz` (the suite aborts those and fails).
+
+**Prerequisites**
+
+- Docker running (e.g. `colima start`; the script never starts or stops it)
+- checkouts `../members_api` and `../members` next to this repo (override with `MEMBERS_API_DIR` and `MEMBERS_DIR`)
+
+**Run everything**
+
+```sh
+bash e2e/run.sh
+```
+
+**Run one spec** (extra arguments go to `playwright test`)
+
+```sh
+bash e2e/run.sh e2e/tests/login.spec.ts
+bash e2e/run.sh e2e/tests/races.spec.ts --project=e2e
+```
+
+**Stack lifecycle.** If the members_api stack (compose project `members-api-e2e`) is not running,
+`run.sh` starts it and removes it (`down -v`) on exit, also on failure. If it is already running,
+it is reused and left running; fixtures are re-seeded on every run, so repeated runs are fine.
+The API port defaults to 10200 (`E2E_API_PORT` when you start the stack yourself).
+
+**Failed tests.** Traces are kept in `e2e/test-results/` (HTML report in `e2e/playwright-report/`).
+Open one with `pnpm exec playwright show-trace <trace.zip>` inside the container, or upload it to
+[trace.playwright.dev](https://trace.playwright.dev).
+
+**Good to know**
+
+- `run.sh` prints the branch and commit of `../members_api` and `../members`. It warns (does not stop)
+  when members_api `HEAD` differs from `upstream/main`, or when the fetch fails: the suite tests
+  against whatever is checked out, so check the ref before trusting a result.
+- The finances-off test is skipped against an API without `finances_enabled` in `/user/policies`
+  (the app keeps working there, only the tab cannot be hidden).
+- `E2E_NO_API_SERVER=1 bash e2e/run.sh` builds without `VITE_API_SERVER`; it must fail on the
+  production guard. Debug switch only.
+
 ## Extensions & Environment
 
 We use [VS Code](https://code.visualstudio.com/) with following extensions:
