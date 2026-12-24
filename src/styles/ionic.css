@@ -6,6 +6,8 @@ http://ionicframework.com/docs/theming/ */
   --ion-border-color: var(--color-outline);
   --ion-background-color: var(--color-surface);
   --ion-text-color: var(--color-on-surface);
+  /* dialogs, popovers, loading: the iPhone look reads this on the overlay itself and falls back to near-white */
+  --ion-overlay-background-color: var(--color-surface-container);
   --ion-border-color: var(--color-border);
   --ion-toolbar-background: var(--theme-primary);
   --ion-toolbar-color: var(--theme-on-primary);
