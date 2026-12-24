@@ -53,7 +53,7 @@ test("changes are saved and persist", async ({ page, club }) => {
   await days.fill("5");
   await expect.poll(() => days.inputValue()).toBe("5");
 
-  await scope.locator("ion-buttons[slot=end] ion-button").click();
+  await scope.getByRole("button", { name: cs.basic.save }).click();
   await expect(page.getByText(n.notifyUpdateSuccess)).toBeVisible();
 
   // reload the notify page: the saved values come back from the API

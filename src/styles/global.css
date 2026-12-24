@@ -55,6 +55,22 @@ ion-alert {
   --ion-color-primary: var(--color-primary);
 }
 
+/* dark mode: the brand orange is too dark for text on the dialog surface; use its light tone for dialog buttons */
+@media (prefers-color-scheme: dark) {
+  ion-alert {
+    --ion-color-primary: var(--theme-primary-fixed-dim);
+  }
+}
+
+/* read-only fields stay readable: Ionic fades disabled controls to 38 %, which is barely visible in dark mode */
+/* ion-input/ion-textarea are scoped components: their :host rule compiles to two classes, so repeat ours to win */
+ion-input.input-disabled.input-disabled,
+ion-textarea.textarea-disabled.textarea-disabled,
+ion-select.select-disabled,
+ion-toggle.toggle-disabled {
+  opacity: 0.75;
+}
+
 /* tab navigation */
 ion-tab-button {
   @apply font-medium;

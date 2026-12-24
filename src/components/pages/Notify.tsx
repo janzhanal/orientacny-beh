@@ -1,10 +1,9 @@
 import { Capacitor } from "@capacitor/core";
 import { IonButton, IonButtons, IonCheckbox, IonContent, IonIcon } from "@ionic/react";
-import { save } from "ionicons/icons";
 import { memo, useState } from "react";
 import { useTranslation } from "react-i18next";
 
-import { Drawer, Header, Input, ItemGroup, SmallError, SmallWarning, Spacing, Toggle } from "@/components/ui/Design";
+import { Drawer, Header, Input, ItemGroup, SaveButton, SmallError, SmallWarning, Spacing, Toggle } from "@/components/ui/Design";
 import { useModal } from "@/components/ui/Modals";
 import { Page } from "@/components/ui/Page";
 import { UserApi, UserNotify as UserNotifyType } from "@/utils/api";
@@ -48,9 +47,7 @@ const Notify: RenderComponent<typeof UserApi.notify> = memo(({ content }) => {
     <Page>
       <Header defaultHref="/tabs/settings" title={t("notify.title")}>
         <IonButtons slot="end">
-          <IonButton onClick={() => formRef.current?.submit()}>
-            <IonIcon slot="icon-only" icon={save} />
-          </IonButton>
+          <SaveButton onClick={() => formRef.current?.submit()} />
         </IonButtons>
       </Header>
       <IonContent>

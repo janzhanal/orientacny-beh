@@ -22,7 +22,7 @@ import {
   IonToolbar,
 } from "@ionic/react";
 import classNames from "classnames";
-import { alertCircleOutline, checkmarkCircleOutline, chevronForward, clipboardOutline, closeCircleOutline, openOutline } from "ionicons/icons";
+import { alertCircleOutline, checkmarkCircleOutline, chevronForward, clipboardOutline, closeCircleOutline, openOutline, save } from "ionicons/icons";
 import { ComponentProps, ComponentType, forwardRef, HTMLAttributes, MouseEvent as ReactMouseEvent, ReactNode, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useModal } from "./Modals";
@@ -175,8 +175,9 @@ export function Textarea({ children, label, required, ...props }: ComponentProps
 }
 
 export function Select({ children, label, required, ...props }: ComponentProps<typeof IonSelect>) {
+  const { t } = useTranslation();
   return (
-    <IonSelect labelPlacement="stacked" placeholder="..." required={required} {...props}>
+    <IonSelect labelPlacement="stacked" placeholder="..." required={required} cancelText={t("basic.cancel")} okText={t("basic.ok")} {...props}>
       <InputLabel slot="label" required={required}>
         {label}
       </InputLabel>
@@ -382,3 +383,14 @@ export const SkeletonPage = () => {
     </Page>
   );
 };
+
+// header button that saves the page's form; with a label, because an icon alone is easy to miss
+export function SaveButton(props: ComponentProps<typeof IonButton>) {
+  const { t } = useTranslation();
+  return (
+    <IonButton fill="solid" color="light" {...props}>
+      <IonIcon slot="start" icon={save} />
+      {t("basic.save")}
+    </IonButton>
+  );
+}
