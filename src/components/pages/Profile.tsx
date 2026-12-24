@@ -1,10 +1,11 @@
-import { IonButton, IonButtons, IonContent, IonIcon, IonSelectOption } from "@ionic/react";
-import { alertCircleOutline, save } from "ionicons/icons";
+import { IonButtons, IonContent, IonIcon, IonSelectOption } from "@ionic/react";
+import { alertCircleOutline } from "ionicons/icons";
+import isEqual from "fast-deep-equal";
 import { Store } from "pullstate";
-import { memo } from "react";
+import { memo, useEffect, useRef } from "react";
 import { useTranslation } from "react-i18next";
 
-import { Header, Input, ItemGroup, Refresher, Select, Toggle } from "@/components/ui/Design";
+import { Header, Input, ItemGroup, Refresher, SaveButton, Select, Toggle } from "@/components/ui/Design";
 import { useModal } from "@/components/ui/Modals";
 import { UserApi, UserProfile as UserProfileType } from "@/utils/api";
 import countries from "@/utils/countries";
@@ -19,18 +20,17 @@ const Profile: RenderComponent<typeof UserApi.profile> = memo(({ content, onUpda
   const { actionFeedbackModal } = useModal();
   const formRef = useStatefulForm();
 
-  const handleSubmit = actionFeedbackModal(async (data: Partial<UserProfileType>) => {
-    await UserApi.profile_update(data);
-    return t("profile.profileUpdateSuccess");
-  }, t("profile.profileUpdateError"));
+  const handleSubmit = useProfileSave(content, actionFeedbackModal, (changes) => UserApi.profile_update(changes), {
+    success: t("profile.profileUpdateSuccess"),
+    error: t("profile.profileUpdateError"),
+    noChanges: t("profile.noChanges"),
+  });
 
   return (
     <Page>
       <Header defaultHref="/tabs/settings" title={t("profile.title")}>
         <IonButtons slot="end">
-          <IonButton onClick={() => formRef.current?.submit()}>
-            <IonIcon slot="icon-only" icon={save} />
-          </IonButton>
+          <SaveButton onClick={() => formRef.current?.submit()} />
         </IonButtons>
       </Header>
       <IonContent>
@@ -40,6 +40,31 @@ const Profile: RenderComponent<typeof UserApi.profile> = memo(({ content, onUpda
     </Page>
   );
 });
+
+// only the fields the user changed, so values already stored in another format (e.g. "602 00") are not re-validated
+export const changedFields = <T extends object>(data: T, saved: T): Partial<T> =>
+  Object.fromEntries(Object.entries(data).filter(([key, value]) => !isEqual(value, (saved as any)[key]))) as Partial<T>;
+
+// submit handler for a profile form: sends only the changes, remembers what was saved
+export const useProfileSave = <T extends object>(
+  content: T,
+  actionFeedbackModal: ReturnType<typeof useModal>["actionFeedbackModal"],
+  update: (changes: Partial<T>) => Promise<unknown>,
+  texts: { success: string; error: string; noChanges: string }
+) => {
+  const saved = useRef<T>(content);
+  useEffect(() => {
+    saved.current = content;
+  }, [content]);
+
+  return actionFeedbackModal(async (data: T) => {
+    const changes = changedFields(data, saved.current);
+    if (Object.keys(changes).length === 0) return texts.noChanges;
+    await update(changes);
+    saved.current = { ...saved.current, ...changes };
+    return texts.success;
+  }, texts.error);
+};
 
 export const ProfileForm = ({ store }: { store: Store<UserProfileType> }) => {
   const { t } = useTranslation();

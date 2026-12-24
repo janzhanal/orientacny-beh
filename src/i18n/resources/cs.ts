@@ -127,6 +127,7 @@ export default {
     webTestToken: "Testovací verze: notifikace zatím neposílá members. Zkopíruj tento token a pošli na něj testovací notifikaci:",
   },
   profile: {
+    noChanges: "Nic se nezměnilo.",
     title: "Profil",
     profileUpdateSuccess: "Tvoje údaje byly aktualizovány.",
     profileUpdateError: "Nepodařilo se aktualizovat údaje.",
@@ -289,6 +290,7 @@ export default {
     },
   },
   basic: {
+    save: "Uložit",
     ok: "OK",
     cancel: "Zrušit",
     signIn: "Přihlásit se",
@@ -312,6 +314,7 @@ export default {
     last: "min. {{dayName}}",
   },
   api: {
+    invalidValue: "Neplatná hodnota v poli „{{field}}“.",
     noInternet: "Zdá se, že se nemůžeme připojit k internetu. Zkontroluj prosím připojení.",
     unknownError: "Neznámá chyba bez chybové hlášky.",
     serverError: "Chyba nastala na serveru. Nahlas ji prosím administrátorům.",

@@ -49,8 +49,10 @@ export const useModal = () => {
     (message: string, header?: string) => modal({ header: header || message, message: (header && message) || "", buttons: [okButton()] }).then((event) => buttonDismissed(event)),
     [modal]
   );
+  // title: what failed (translated); detail: why, usually the server's message
   const errorModal = useCallback(
-    (message: string, header?: string) => modal({ header: header || message, message: (header && message) || "", buttons: [okButton()] }).then((event) => buttonDismissed(event)),
+    (title: string, detail?: string) =>
+      modal({ header: title || detail, message: (title && detail) || "", buttons: [okButton()] }).then((event) => buttonDismissed(event)),
     [modal]
   );
   const confirmModal = useCallback(

@@ -12,6 +12,32 @@ import { Notifications } from "./notify";
 export const apiDomain = "members.eob.cz";
 export const apiVersion = 3;
 // VITE_API_SERVER: other API, e.g. the local members_api e2e stack (http://localhost:10200/api/debug/3)
+// API field name -> label key, for naming the field in a translated error message
+const fieldLabels: Record<string, string> = {
+  name: "profile.name",
+  surname: "profile.surname",
+  gender: "profile.gender",
+  birth_date: "profile.birthDate",
+  birth_number: "profile.birthNumber",
+  nationality: "profile.nationality",
+  email: "profile.email",
+  address: "profile.address",
+  city: "profile.city",
+  postal_code: "profile.postalCode",
+  phone: "profile.phone",
+  phone_home: "profile.phoneHome",
+  phone_work: "profile.phoneWork",
+  si_chip: "profile.chipNumber",
+  reg: "profile.regNumber",
+};
+
+export const translateApiMessage = (message?: string): string | undefined => {
+  const invalid = message && /^Invalid value for '([^']+)'\.$/.exec(message);
+  if (!invalid) return message;
+  const key = fieldLabels[invalid[1]];
+  return i18next.t("api.invalidValue", { field: key ? i18next.t(key) : invalid[1] });
+};
+
 export const apiServer = (import.meta.env as any).VITE_API_SERVER || `https://members.eob.cz/api/${import.meta.env.DEV ? "debug/" : ""}${apiVersion}`;
 
 const deviceNamePromise = Device.getInfo().then((info) => info.name || "");
@@ -59,7 +85,7 @@ class Api {
 
     // raise an error based on status code and try to report an error
     if (!response.ok) {
-      let message = content?.message ?? i18next.t("api.unknownError");
+      let message = translateApiMessage(content?.message) ?? i18next.t("api.unknownError");
 
       if (response.status >= 500) {
         message += "\n\n" + i18next.t("api.serverError");

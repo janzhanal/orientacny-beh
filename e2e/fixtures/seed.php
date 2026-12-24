@@ -55,8 +55,9 @@ try {
 
     foreach ($users as $id => [$login, $mng, $fin]) {
         $name = $login ?? "app_user$id";
+        // the member's postal code is stored the way people write it ("602 00"), as in real club data
         $fields = [
-            "id" => $id, "prijmeni" => $name, "jmeno" => "App", "mesto" => "", "psc" => "", "rc" => "",
+            "id" => $id, "prijmeni" => $name, "jmeno" => "App", "mesto" => "", "psc" => $id === 9601 ? "602 00" : "", "rc" => "",
             "sort_name" => $name, "chief_id" => 0, "chief_pay" => null, "email" => "$name@e2e.local",
         ];
         $columns = implode(", ", array_map(fn($c) => "`$c`", array_keys($fields)));
