@@ -40,6 +40,8 @@ const ContentInner = <T, P extends Record<string, string> = Record<string, strin
       if (!surety) {
         return;
       }
+
+      formRef.current?.discardChanges();
     }
 
     await fetchContent(params)
@@ -122,7 +124,7 @@ export const StatefulForm = <S extends object>({
   children?: ReactNode;
   Render: ComponentType<{ store: Store<S> }>;
   content: S;
-  onSubmit: (value: S) => void;
+  onSubmit: (value: S) => Promise<boolean>; // false = not saved
 }) => {
   const current = useRef(new Store(content));
   const initial = useRef<S>(content);
@@ -139,15 +141,22 @@ export const StatefulForm = <S extends object>({
     initial.current = current.current.getRawState();
   };
 
-  const handleSubmit = () => {
-    onSubmit(current.current.getRawState());
-    acceptChanges();
+  const handleSubmit = async () => {
+    const previous = initial.current;
+    const sent = current.current.getRawState();
+    // accepted before the result is known: onSubmit may reload the content, which asks about unsaved changes
+    initial.current = sent;
+
+    if (!(await onSubmit(sent)) && initial.current === sent) initial.current = previous;
   };
 
   const isDirty = () => !isEqual(initial.current, current.current.getRawState());
 
+  // new data from the server; edits made while it was loading are kept as unsaved
   useEffect(() => {
-    acceptChanges();
+    const dirty = isDirty();
+    initial.current = content;
+    if (!dirty) current.current.replace(content);
   }, [content]);
 
   useEffect(() => {
@@ -159,6 +168,13 @@ export const StatefulForm = <S extends object>({
       }
 
       confirmModal(i18next.t("basic.confirmDiscardChanges")).then((value) => {
+        // After a page reload history does not know the older entries, so it cannot take back a blocked
+        // browser back: the URL would stay on the other page. Put the current page on top again.
+        const href = router.createHref(router.location);
+        if (action === "POP" && window.location.pathname + window.location.search + window.location.hash !== href) {
+          window.history.pushState({ key: router.location.key, state: router.location.state }, "", href);
+        }
+
         if (!value) {
           return;
         }

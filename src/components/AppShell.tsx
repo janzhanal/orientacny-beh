@@ -58,16 +58,21 @@ const AppShell = () => {
   return (
     <IonApp>
       <ErrorBoundary FallbackComponent={Fallback}>
-        <Suspense fallback={<SpinnerPage />}>
-          <IonReactRouter>
-            <IonRouterOutlet>
-              <Route exact path="/login" component={Login} />
-              <Route exact path="/" render={() => <Redirect to="/tabs" />} />
-              <Route exact={false} path="/tabs" component={Tabs} />
-            </IonRouterOutlet>
-          </IonReactRouter>
-        </Suspense>
-        <InstallHint />
+        {/* the install banner takes its own space, so it never covers the tab bar or buttons */}
+        <div className="flex h-full flex-col">
+          <div className="app-content relative isolate min-h-0 flex-1">
+            <Suspense fallback={<SpinnerPage />}>
+              <IonReactRouter>
+                <IonRouterOutlet>
+                  <Route exact path="/login" component={Login} />
+                  <Route exact path="/" render={() => <Redirect to="/tabs" />} />
+                  <Route exact={false} path="/tabs" component={Tabs} />
+                </IonRouterOutlet>
+              </IonReactRouter>
+            </Suspense>
+          </div>
+          <InstallHint />
+        </div>
       </ErrorBoundary>
     </IonApp>
   );

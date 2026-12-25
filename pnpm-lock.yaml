@@ -4,6 +4,11 @@ settings:
   autoInstallPeers: true
   excludeLinksFromLockfile: false
 
+patchedDependencies:
+  '@ionic/react-router@8.8.14':
+    hash: 03bcca864b4d9d1fd7ee1c256f60231ea519b8416d475c6c463e74b0ca686003
+    path: patches/@ionic__react-router@8.8.14.patch
+
 importers:
 
   .:
@@ -37,7 +42,7 @@ importers:
         version: 8.8.14(react-dom@19.2.8(react@19.2.8))(react@19.2.8)
       '@ionic/react-router':
         specifier: ^8.8.14
-        version: 8.8.14(react-dom@19.2.8(react@19.2.8))(react-router-dom@5.3.4(react@19.2.8))(react-router@5.3.4(react@19.2.8))(react@19.2.8)
+        version: 8.8.14(patch_hash=03bcca864b4d9d1fd7ee1c256f60231ea519b8416d475c6c463e74b0ca686003)(react-dom@19.2.8(react@19.2.8))(react-router-dom@5.3.4(react@19.2.8))(react-router@5.3.4(react@19.2.8))(react@19.2.8)
       capacitor-secure-storage-plugin:
         specifier: ^0.13.0
         version: 0.13.0(@capacitor/core@8.7.1)
@@ -5979,7 +5984,7 @@ snapshots:
       ionicons: 8.0.13
       tslib: 2.8.1
 
-  '@ionic/react-router@8.8.14(react-dom@19.2.8(react@19.2.8))(react-router-dom@5.3.4(react@19.2.8))(react-router@5.3.4(react@19.2.8))(react@19.2.8)':
+  '@ionic/react-router@8.8.14(patch_hash=03bcca864b4d9d1fd7ee1c256f60231ea519b8416d475c6c463e74b0ca686003)(react-dom@19.2.8(react@19.2.8))(react-router-dom@5.3.4(react@19.2.8))(react-router@5.3.4(react@19.2.8))(react@19.2.8)':
     dependencies:
       '@ionic/react': 8.8.14(react-dom@19.2.8(react@19.2.8))(react@19.2.8)
       react: 19.2.8

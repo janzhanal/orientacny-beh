@@ -86,7 +86,7 @@ const Users: RenderComponent<typeof UserApi.list> = memo(({ content, onUpdate })
                   {!hasPhone ? (
                     child.si_chip
                   ) : child.phone ? (
-                    <a href={`tel:${child.phone.replace(/[^\d+]/g, "")}`} className="text-primary" onClick={(event) => event.stopPropagation()}>
+                    <a href={`tel:${child.phone.replace(/[^\d+]/g, "")}`} className="text-primary whitespace-nowrap" onClick={(event) => event.stopPropagation()}>
                       {child.phone}
                     </a>
                   ) : (

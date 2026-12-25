@@ -71,6 +71,12 @@ ion-toggle.toggle-disabled {
   opacity: 0.75;
 }
 
+/* the install banner below the app already keeps clear of the bottom edge */
+.app-content:has(+ .install-hint) {
+  --ion-safe-area-bottom: 0px;
+  --safe-area-bottom: 0px;
+}
+
 /* tab navigation */
 ion-tab-button {
   @apply font-medium;
@@ -217,5 +223,10 @@ table.table thead th {
 }
 table.table tbody td,
 table.table thead th {
-  @apply border-outline-variant border-b p-4;
+  @apply border-outline-variant border-b px-2 py-4 first:pl-4 sm:px-4;
+}
+/* the last cell only holds the tap effect */
+table.table tbody td:has(> ion-ripple-effect),
+table.table thead th:empty {
+  @apply w-0 !px-0;
 }

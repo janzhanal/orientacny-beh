@@ -5,7 +5,7 @@ import { activePage, gotoTab, login } from "../helpers/app";
 import { RACES } from "../helpers/data";
 import { expect, test } from "../helpers/fixtures";
 
-// the install banner (iPhone only) covers the tab bar
+// no install banner (iPhone only) here, see layout.spec.ts
 test.beforeEach(({ page }) => page.addInitScript(() => localStorage.setItem("installHintDismissed", "1")));
 
 // title of the page really on top; the URL alone can already point elsewhere
@@ -93,4 +93,79 @@ test("swiping from the edge leaves going back to Safari", async ({ page, club, b
   await page.waitForTimeout(1000);
   await expect(page.locator("ion-alert")).toHaveCount(0);
   expect(await topTitle(page)).toBe(cs.profile.title);
+});
+
+test("edits stay unsaved when saving fails", async ({ page, club }) => {
+  await login(page, club, "member");
+  await openProfile(page);
+  const city = page.locator("ion-input[name=city] input").first();
+  const value = `${Date.now()}`.slice(-6);
+  await city.fill(value);
+  const save = page.locator("ion-button:visible", { hasText: cs.basic.save });
+  const error = page.locator("ion-alert").filter({ hasText: cs.profile.profileUpdateError });
+
+  const failing = "**/user/profile";
+  await page.route(failing, (route) => (route.request().method() === "POST" ? route.fulfill({ status: 500, json: { message: "test" } }) : route.fallback()));
+  await save.click();
+  await error.getByRole("button", { name: "OK" }).click();
+  await expect(error).toHaveCount(0);
+
+  // leaving warns about the edits, cancelling keeps them
+  await visibleBack(page).click();
+  const warning = page.locator("ion-alert").filter({ hasText: cs.basic.confirmDiscardChanges });
+  await warning.getByRole("button", { name: cs.basic.cancel }).click();
+  await expect(warning).toHaveCount(0);
+  await expect(city).toHaveValue(value);
+
+  await page.unroute(failing);
+  await save.click();
+  await expect(page.getByText(cs.profile.profileUpdateSuccess)).toBeVisible();
+  await visibleBack(page).click();
+  await expectTop(page, cs.settings.title);
+});
+
+test("browser back shows the page of the URL after switching tabs", async ({ page, club }) => {
+  await login(page, club, "member");
+  await gotoTab(page, "users");
+  await expectTop(page, cs.users.title);
+  await openProfile(page);
+  await gotoTab(page, "users");
+  await expectTop(page, cs.users.title);
+  await page.locator("ion-tab-button[tab=settings]").click();
+  await page.waitForURL("**/tabs/settings**");
+  await expect.poll(() => topTitle(page)).not.toBe(cs.users.title);
+
+  const titles: Record<string, string> = { "/tabs/races": cs.races.title, "/tabs/users": cs.users.title, "/tabs/settings": cs.settings.title, "/tabs/settings/profile": cs.profile.title };
+  for (const path of ["/tabs/users", "/tabs/settings/profile", "/tabs/settings", "/tabs/users", "/tabs/races"]) {
+    await page.evaluate(() => history.back());
+    await page.waitForURL(`**${path}`);
+    await expectTop(page, titles[path]);
+  }
+});
+
+test("cancelled browser back after a reload keeps the URL of the page", async ({ page, club }) => {
+  await login(page, club, "member");
+  await openProfile(page);
+  await page.reload();
+  const city = page.locator("ion-input[name=city] input").first();
+  await expect(city).toBeVisible();
+  await city.fill(`${Date.now()}`.slice(-6));
+  await page.evaluate(() => history.back());
+  const warning = page.locator("ion-alert").filter({ hasText: cs.basic.confirmDiscardChanges });
+  await warning.getByRole("button", { name: cs.basic.cancel }).click();
+  await expect(warning).toHaveCount(0);
+  await expect(page).toHaveURL(/\/tabs\/settings\/profile$/);
+  await expectTop(page, cs.profile.title);
+
+  // and confirming it leaves
+  await page.evaluate(() => history.back());
+  await warning.getByRole("button", { name: "OK" }).click();
+  await expect(page).toHaveURL(/\/tabs\/settings$/);
+  await expectTop(page, cs.settings.title);
+});
+
+test("server messages are shown in the language of the app", async ({ page, club }) => {
+  await login(page, club, "member");
+  await page.goto("/tabs/races/999999");
+  await expect(page.getByText(cs.api.messages.raceNotFound)).toBeVisible();
 });

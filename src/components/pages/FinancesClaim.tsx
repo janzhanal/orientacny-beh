@@ -1,5 +1,5 @@
 import { IonButtons, IonContent } from "@ionic/react";
-import { memo } from "react";
+import { memo, useMemo } from "react";
 import { Store } from "pullstate";
 import { useTranslation } from "react-i18next";
 import { useHistory, useParams } from "react-router-dom";
@@ -42,6 +42,7 @@ const FinancesClaim: RenderComponent<typeof fetchContent> = memo(({ content: [de
   // messages ordered by descending date
   const isUpdate = history.length > 0 && history[0].user_id == Storage.getStorage().userId;
   const lastMessage = isUpdate ? history[0].text : "";
+  const formContent = useMemo(() => ({ message: lastMessage }), [lastMessage]);
 
   return (
     <Page>
@@ -59,7 +60,7 @@ const FinancesClaim: RenderComponent<typeof fetchContent> = memo(({ content: [de
           {detail.claim === FinancesEnum.CLAIM_CLOSED && <SmallSuccess title={t("finances.claim.claimClosed")} />}
         </ItemGroup>
         <ItemGroup title={t("finances.claim.sendMessage")}>
-          <StatefulForm Render={FinancesClaimForm} content={{ message: lastMessage }} onSubmit={handleSubmit} />
+          <StatefulForm Render={FinancesClaimForm} content={formContent} onSubmit={handleSubmit} />
           <br />
           <Spacing>
             <PrimaryButton onClick={() => formRef.current?.submit()}>{isUpdate ? t("finances.claim.changeClaim") : t("finances.claim.sendClaim")}</PrimaryButton>

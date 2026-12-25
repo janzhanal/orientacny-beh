@@ -66,23 +66,30 @@ export const useModal = () => {
   // dismiss() clears the ref to the *other* overlay, orphaning the first one
   // on screen forever. Chaining every call onto a shared queue means only
   // one present()/dismiss() pair is ever in flight, so it can't happen.
-  const queue = useRef(Promise.resolve());
+  const queue = useRef<Promise<unknown>>(Promise.resolve());
 
+  // resolves to false when func failed (the error is already shown)
   const actionFeedbackModal = useCallback(
     <F extends (...args: any[]) => Promise<string | undefined | null | void>>(func: F, errorHeader: string = "") => {
-      return (...args: Parameters<F>) =>
-        (queue.current = queue.current.then(async () => {
+      return (...args: Parameters<F>) => {
+        const result = queue.current.then(async () => {
+          let succeeded = true;
           await presentLoading();
 
           try {
             const value = await func(...args);
             value && toastModal(value);
           } catch (error: any) {
+            succeeded = false;
             error && errorModal(errorHeader, error);
           }
 
           await dismissLoading();
-        }));
+          return succeeded;
+        });
+        queue.current = result;
+        return result;
+      };
     },
     [presentLoading, dismissLoading, toastModal, errorModal]
   );

@@ -31,8 +31,43 @@ const fieldLabels: Record<string, string> = {
   reg: "profile.regNumber",
 };
 
+// messages of the members API (always English); functions, so the text follows the current language
+const apiMessages: Record<string, () => string> = {
+  "Wrong password.": () => i18next.t("api.wrongPassword"),
+  "Username does not exists.": () => i18next.t("api.messages.accountMissing"),
+  "The account does not exists.": () => i18next.t("api.messages.accountMissing"),
+  "Your account is locked.": () => i18next.t("api.messages.accountLocked"),
+  "You account is locked.": () => i18next.t("api.messages.accountLocked"),
+  "The race you are looking for does not exists.": () => i18next.t("api.messages.raceNotFound"),
+  "The race does not exists.": () => i18next.t("api.messages.raceNotFound"),
+  "This race was cancelled.": () => i18next.t("api.messages.raceCancelled"),
+  "Please enter category.": () => i18next.t("api.messages.fillCategory"),
+  "The deadline for entry has been exceeded.": () => i18next.t("api.messages.entryDeadline"),
+  "The deadline for shared transport has passed.": () => i18next.t("api.messages.transportDeadline"),
+  "The deadline for transport has passed. Contact the registrator.": () => i18next.t("api.messages.transportDeadline"),
+  "The deadline for accommodation has passed. Contact the registrator.": () => i18next.t("api.messages.accommodationDeadline"),
+  "Sign-out is no longer possible. Contact the registrator.": () => i18next.t("api.messages.signOutClosed"),
+  "Entry was locked for this user.": () => i18next.t("api.messages.entryLocked"),
+  "The user you are trying to sign in has to be associated with you.": () => i18next.t("api.messages.notYourMember"),
+  "User not found.": () => i18next.t("api.messages.userNotFound"),
+  "The member does not exist.": () => i18next.t("api.messages.userNotFound"),
+  "Transaction not found.": () => i18next.t("api.messages.transactionNotFound"),
+  "Member contacts are not enabled for this club.": () => i18next.t("api.messages.contactsDisabled"),
+  "This device has not notifications activated.": () => i18next.t("api.messages.notificationsInactive"),
+  "The device was removed. Please login again.": () => i18next.t("api.messages.deviceRemoved"),
+  "You have to be either admin, big manager, manage this user or yourself to access profile.": () => i18next.t("api.messages.noPermission"),
+  "You have to be either admin, big manager, manage this user or yourself to update profile.": () => i18next.t("api.messages.noPermission"),
+  "This transaction is not yours and you do not have finance permissions.": () => i18next.t("api.messages.noPermission"),
+  "You must be either the user or have finance permissions.": () => i18next.t("api.messages.noPermission"),
+  "You must be at least a small manager.": () => i18next.t("api.messages.noPermission"),
+  "You must be at least big manager to use this endpoint.": () => i18next.t("api.messages.noPermission"),
+  "You must be at least big manager or the user to use this endpoint.": () => i18next.t("api.messages.noPermission"),
+  "You must be at least big manager to send a notification.": () => i18next.t("api.messages.noPermission"),
+  "You must have big manager and finance permissions to proceed.": () => i18next.t("api.messages.noPermission"),
+};
+
 export const translateApiMessage = (message?: string): string | undefined => {
-  if (message === "Wrong password.") return i18next.t("api.wrongPassword");
+  if (message && Object.hasOwn(apiMessages, message)) return apiMessages[message]();
   const invalid = message && /^Invalid value for '([^']+)'\.$/.exec(message);
   if (!invalid) return message;
   const key = fieldLabels[invalid[1]];
