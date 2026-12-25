@@ -1,7 +1,7 @@
-import { IonBackButton, IonButtons, IonContent } from "@ionic/react";
+import { IonButtons, IonContent } from "@ionic/react";
 import { memo } from "react";
 
-import { Copyable, Header, ItemGroup, ItemLink, Refresher } from "@/components/ui/Design";
+import { BackButton, Copyable, Header, ItemGroup, ItemLink, Refresher } from "@/components/ui/Design";
 import { Page } from "@/components/ui/Page";
 import { doesManageUser } from "@/utils";
 import { UserApi, UserContact } from "@/utils/api";
@@ -72,7 +72,7 @@ export const UserDetail: RenderComponent<typeof fetchContent> = memo(({ content:
     <Page>
       <Header title={t("users.detail.title")}>
         <IonButtons slot="start">
-          <IonBackButton defaultHref="/tabs/users" />
+          <BackButton defaultHref="/tabs/users" />
         </IonButtons>
       </Header>
       <IonContent>

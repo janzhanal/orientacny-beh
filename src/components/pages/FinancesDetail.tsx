@@ -1,9 +1,9 @@
-import { IonBackButton, IonButtons, IonContent } from "@ionic/react";
+import { IonButtons, IonContent } from "@ionic/react";
 import { memo } from "react";
 import { useTranslation } from "react-i18next";
 import { useHistory } from "react-router-dom";
 
-import { ColoredValue, Header, ItemGroup, PrimaryButton, Refresher, SmallSuccess, SmallWarning } from "@/components/ui/Design";
+import { BackButton, ColoredValue, Header, ItemGroup, PrimaryButton, Refresher, SmallSuccess, SmallWarning } from "@/components/ui/Design";
 import { FinancesApi, FinancesEnum } from "@/utils/api";
 import { lazyDate, stripTags } from "@/utils/format";
 import Content, { RenderComponent } from "../controllers/Content";
@@ -23,7 +23,7 @@ export const FinancesDetail: RenderComponent<typeof FinancesApi.detail> = memo((
     <Page>
       <Header title={t("finances.detail.title")}>
         <IonButtons slot="start">
-          <IonBackButton defaultHref="/tabs/finances" />
+          <BackButton defaultHref="/tabs/finances" />
         </IonButtons>
       </Header>
       <IonContent>

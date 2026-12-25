@@ -1,7 +1,7 @@
 export default {
   about: {
     title: "O aplikaci",
-    contributors: "Contributors",
+    contributors: "Přispěvatelé",
     thanks: "Děkujeme všem, kteří jakýmkoli způsobem přispěli k vývoji aplikace Orientační běh.",
     licenseTitle: "Licence",
     licenseBody: "Aplikace Orientační běh je pod licencí MIT License",
@@ -290,6 +290,7 @@ export default {
     },
   },
   basic: {
+    back: "Zpět",
     save: "Uložit",
     ok: "OK",
     cancel: "Zrušit",
@@ -314,6 +315,7 @@ export default {
     last: "min. {{dayName}}",
   },
   api: {
+    wrongPassword: "Nesprávné jméno nebo heslo.",
     invalidValue: "Neplatná hodnota v poli „{{field}}“.",
     noInternet: "Zdá se, že se nemůžeme připojit k internetu. Zkontroluj prosím připojení.",
     unknownError: "Neznámá chyba bez chybové hlášky.",

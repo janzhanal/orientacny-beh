@@ -12,7 +12,9 @@ import Login from "./pages/Login";
 import Tabs from "./Tabs";
 import { Fatal, SpinnerPage } from "./ui/Design";
 
-setupIonicReact({});
+// iPhone browsers (and the installed web app) have their own swipe-back gesture. With Ionic's one on top,
+// a swipe went back two pages, and with unsaved changes it hid the page while the URL stayed on it.
+setupIonicReact({ swipeBackEnabled: false });
 initTranslation();
 Storage.hydrate();
 

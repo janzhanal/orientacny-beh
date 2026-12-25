@@ -104,23 +104,24 @@ const RaceDetail: RenderComponent<typeof fetchContent> = memo(({ content: [detai
             {detail.link && <Anchor href={detail.link} />}
             <div className="grid grid-cols-[auto_1fr] gap-4 md:grid-cols-[auto_1fr_auto_1fr]">
               <IonIcon icon={calendar} className="self-center text-2xl" color="primary" />
-              {lazyDates(detail.dates)}
+              <span>{lazyDates(detail.dates)}</span>
               <IonIcon icon={location} className="self-center text-2xl" color="primary" />
-              {detail.place}
+              {/* the spans keep the icon next to its text when the text is empty */}
+              <span>{detail.place}</span>
               <IonIcon src={group} className="self-center text-2xl" color="primary" />
-              {detail.club}
+              <span>{detail.club}</span>
               <IonIcon src={category} className="self-center text-2xl" color="primary" />
-              {detail.type}
+              <span>{detail.type}</span>
               <IonIcon icon={bus} className="self-center text-2xl" color="primary" />
-              {detail.transport ? t("races.detail.transportOrganized") : t("races.detail.transportOwn")}
+              <span>{detail.transport ? t("races.detail.transportOrganized") : t("races.detail.transportOwn")}</span>
               <IonIcon icon={home} className="self-center text-2xl" color="primary" />
-              {detail.accommodation ? t("races.detail.accommodationOrganized") : t("races.detail.accommodationOwn")}
+              <span>{detail.accommodation ? t("races.detail.accommodationOrganized") : t("races.detail.accommodationOwn")}</span>
             </div>
           </Spacing>
         </ItemGroup>
         {/* race pushes go to the club FCM topic, which web push tokens never join */}
         {Capacitor.isNativePlatform() && Session.getRawState().policies.mng_big && <ItemLink routerLink={`/tabs/races/${race_id}/notify`}>{t("races.detail.writeNotify")}</ItemLink>}
-        <ItemLink routerLink="#" onClick={() => handleSignin()}>
+        <ItemLink button onClick={() => handleSignin()}>
           {generateSignInLabel()}
         </ItemLink>
         <ItemGroup title={t("races.detail.yourMembersSignedIn")}>

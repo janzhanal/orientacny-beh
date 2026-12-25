@@ -36,7 +36,7 @@ test("member signs up, changes category, signs out", async ({ page, club }) => {
 
   await test.step("sign up as H21", async () => {
     expect(await apiEntry(club, token), "precondition: not signed up").toBeUndefined();
-    await page.locator("ion-item[router-link='#']").filter({ hasText: detail.signInDeadline }).click();
+    await page.locator("ion-item:not([router-link])").filter({ hasText: detail.signInDeadline }).click();
     await expect(modal(page)).toBeVisible();
     await chooseCategory(page, "H21");
     await modal(page).getByRole("button", { name: cs.basic.signIn }).last().click();
@@ -46,7 +46,7 @@ test("member signs up, changes category, signs out", async ({ page, club }) => {
   });
 
   await test.step("change to D21", async () => {
-    await page.locator("ion-item[router-link='#']").filter({ hasText: detail.signInOrUpdate }).click();
+    await page.locator("ion-item:not([router-link])").filter({ hasText: detail.signInOrUpdate }).click();
     await expect(modal(page)).toBeVisible();
     await chooseCategory(page, "D21");
     await modal(page).getByRole("button", { name: cs.basic.change }).click();
@@ -56,7 +56,7 @@ test("member signs up, changes category, signs out", async ({ page, club }) => {
   });
 
   await test.step("sign out", async () => {
-    await page.locator("ion-item[router-link='#']").filter({ hasText: detail.signInOrUpdate }).click();
+    await page.locator("ion-item:not([router-link])").filter({ hasText: detail.signInOrUpdate }).click();
     await expect(modal(page)).toBeVisible();
     await modal(page).getByRole("button", { name: cs.basic.signOut }).click();
     await expect(modal(page)).toHaveCount(0);

@@ -74,7 +74,8 @@ const Login: RenderComponent<typeof GeneralApi.clubs> = memo(({ content }) => {
       s.isLoggedIn = true;
     });
 
-    router.push("/tabs");
+    // replace: "back" must not return a signed-in user to the login page
+    router.replace("/tabs");
 
     if (await confirmModal(t("login.alertSetupNotifyTitle"), t("login.alertSetupNotifyBody"))) {
       router.push("/tabs/settings/notify");

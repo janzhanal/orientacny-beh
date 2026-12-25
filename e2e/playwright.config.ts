@@ -20,6 +20,8 @@ export default defineConfig<AppOptions>({
   },
   projects: [
     { name: "e2e", use: { club: "e2e", ...devices["Pixel 7"] } },
+    // iPhone Safari look and engine
+    { name: "iphone", use: { club: "e2e", ...devices["iPhone 14"] }, testMatch: /navigation\.spec\.ts/ },
     // legacy club data and an older API response shape (simulated: no entry_deadlines, no finances_enabled)
     { name: "e2elegacy", use: { club: "e2elegacy", oldApi: true, ...devices["Pixel 7"] }, testMatch: /(login|races|signup|notify|finances)\.spec\.ts/ },
   ],

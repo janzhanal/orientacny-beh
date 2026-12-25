@@ -32,6 +32,7 @@ const fieldLabels: Record<string, string> = {
 };
 
 export const translateApiMessage = (message?: string): string | undefined => {
+  if (message === "Wrong password.") return i18next.t("api.wrongPassword");
   const invalid = message && /^Invalid value for '([^']+)'\.$/.exec(message);
   if (!invalid) return message;
   const key = fieldLabels[invalid[1]];

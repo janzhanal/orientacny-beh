@@ -11,8 +11,15 @@ import { useTranslation } from "react-i18next";
 import NotifyListener from "./controllers/NotifyListener";
 import { useModal } from "./ui/Modals";
 
+const pageLoaders: (() => Promise<unknown>)[] = [];
+
+// Downloads the code of all pages in advance. Otherwise the first visit of a page waits for the network
+// with the old page still on screen and its back button dead (the URL has already changed).
+const preloadPages = () => pageLoaders.forEach((load) => load().catch(() => undefined)); // retried on the visit
+
 const Wrapper = <T extends object>(func: () => Promise<{ default: ComponentType<T> }>) => {
   const Render = lazy(func);
+  pageLoaders.push(func);
 
   return memo((props: T) => {
     // no fallback page: a spinner <IonPage> here was animated in and then replaced by the real
@@ -50,6 +57,8 @@ export default memo(() => {
   const isLoggedIn = Storage.useStorage((s) => s.isLoggedIn);
   const allowNotify = Storage.useStorage((s) => s.preferences.activeNotify);
   const { backgroundActionFeedback } = useModal();
+
+  useEffect(preloadPages, []);
 
   useEffect(() => {
     if (!isLoggedIn) {

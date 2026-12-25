@@ -14,9 +14,9 @@ const Settings = memo(() => {
   const { confirmModal, actionFeedbackModal } = useModal();
   const locale = Storage.useStorage((s) => s.preferences.locale);
 
-  const handleLogout = actionFeedbackModal(async (event) => {
+  const handleLogout = actionFeedbackModal(async () => {
     const surety = await confirmModal(t("settings.confirmSignOut"));
-    if (!surety) return event.preventDefault();
+    if (!surety) return;
 
     await SystemApi.logout();
   }, t("settings.signOutError"));
@@ -41,7 +41,7 @@ const Settings = memo(() => {
         <ItemLink routerLink="/tabs/settings/profile">{t("profile.title")}</ItemLink>
         <ItemLink routerLink="/tabs/settings/notify">{t("notify.title")}</ItemLink>
         <ItemLink routerLink="/tabs/settings/devices">{t("devices.title")}</ItemLink>
-        <ItemLink routerLink="#" onClick={handleLogout}>
+        <ItemLink button onClick={handleLogout}>
           {t("settings.signOut")}
         </ItemLink>
         <ItemLink routerLink="/tabs/settings/about">{t("about.title")}</ItemLink>

@@ -20,6 +20,7 @@ import {
   IonTitle,
   IonToggle,
   IonToolbar,
+  isPlatform,
 } from "@ionic/react";
 import classNames from "classnames";
 import { alertCircleOutline, checkmarkCircleOutline, chevronForward, clipboardOutline, closeCircleOutline, openOutline, save } from "ionicons/icons";
@@ -98,7 +99,13 @@ export function ReadMore({ children }: { children: ReactNode }) {
 // listener at runtime, but @ionic/react's own Props type for it omits
 // `onClick` entirely. Widen the component's own type once here instead of
 // casting to `any` at every call site.
-export const BackButton = IonBackButton as ComponentType<ComponentProps<typeof IonBackButton> & { onClick?: (event: ReactMouseEvent) => void }>;
+const TypedBackButton = IonBackButton as ComponentType<ComponentProps<typeof IonBackButton> & { onClick?: (event: ReactMouseEvent) => void }>;
+
+// Ionic's own label is always the English "Back"; Android shows only the arrow
+export function BackButton(props: ComponentProps<typeof TypedBackButton>) {
+  const { t } = useTranslation();
+  return <TypedBackButton aria-label={t("basic.back")} text={isPlatform("ios") ? t("basic.back") : undefined} {...props} />;
+}
 
 export function Header({ children, defaultHref, title }: { children?: ReactNode; defaultHref?: string; title: string }) {
   return (
@@ -106,7 +113,7 @@ export function Header({ children, defaultHref, title }: { children?: ReactNode;
       <IonToolbar>
         {defaultHref && (
           <IonButtons slot="start">
-            <IonBackButton defaultHref={defaultHref} />
+            <BackButton defaultHref={defaultHref} />
           </IonButtons>
         )}
         <IonTitle>{title}</IonTitle>
@@ -152,9 +159,11 @@ export function InputLabel({ children, className, required, ...props }: HTMLAttr
   );
 }
 
-export function Input({ children, label, required, ...props }: ComponentProps<typeof IonInput>) {
+// ionChange comes only when the field loses focus, and on iPhone tapping a button does not take it away:
+// report every keystroke too, otherwise "Save" does not see the last edited field
+export function Input({ children, label, required, onIonChange, ...props }: ComponentProps<typeof IonInput>) {
   return (
-    <IonInput labelPlacement="stacked" placeholder="..." required={required} {...props}>
+    <IonInput labelPlacement="stacked" placeholder="..." required={required} onIonChange={onIonChange} onIonInput={onIonChange as ComponentProps<typeof IonInput>["onIonInput"]} {...props}>
       <InputLabel slot="label" required={required}>
         {label}
       </InputLabel>
@@ -163,9 +172,17 @@ export function Input({ children, label, required, ...props }: ComponentProps<ty
   );
 }
 
-export function Textarea({ children, label, required, ...props }: ComponentProps<typeof IonTextarea>) {
+export function Textarea({ children, label, required, onIonChange, ...props }: ComponentProps<typeof IonTextarea>) {
   return (
-    <IonTextarea labelPlacement="stacked" placeholder="..." autoGrow={true} required={required} {...props}>
+    <IonTextarea
+      labelPlacement="stacked"
+      placeholder="..."
+      autoGrow={true}
+      required={required}
+      onIonChange={onIonChange}
+      onIonInput={onIonChange as ComponentProps<typeof IonTextarea>["onIonInput"]}
+      {...props}
+    >
       <InputLabel slot="label" required={required}>
         {label}
       </InputLabel>

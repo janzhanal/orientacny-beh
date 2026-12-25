@@ -13,8 +13,8 @@ async function openRace(page: Page, key: RaceKey) {
   await expect(page.getByRole("heading", { name: raceName(key) })).toBeVisible();
 }
 
-// the sign-up row of the race detail (the race list stays in the DOM behind it, so match on its router-link="#")
-const signUpControl = (page: Page, text: string) => page.locator("ion-item[router-link='#']").filter({ hasText: text });
+// the sign-up row of the race detail (the race list stays in the DOM behind it, its rows are links, this one is not)
+const signUpControl = (page: Page, text: string) => page.locator("ion-item:not([router-link])").filter({ hasText: text });
 
 // a day `daysFromNow` ahead as the app renders it (Prague, "D. M." plus the year when it is not the current one)
 function shownDate(daysFromNow: number): string {
