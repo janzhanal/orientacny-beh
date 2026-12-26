@@ -4,11 +4,12 @@ import i18next from "i18next";
 import { Store } from "pullstate";
 import { ComponentType, createContext, FormEvent, FormHTMLAttributes, memo, ReactNode, RefObject, useCallback, useContext, useEffect, useImperativeHandle, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { useHistory, useParams } from "react-router-dom";
+import { useParams } from "react-router-dom";
 
 import { Fatal, Refresher, SkeletonPage } from "@/components/ui/Design";
 import { useModal } from "@/components/ui/Modals";
 import { InsidePage, Page } from "@/components/ui/Page";
+import { Guard, useNavigationGuard } from "./NavigationGuard";
 
 type RenderComponentInner<T> = ComponentType<{ content: T; onUpdate: () => Promise<void> }>;
 export type RenderComponent<T extends (params: any) => Promise<any>> = RenderComponentInner<Awaited<ReturnType<T>>>;
@@ -28,10 +29,11 @@ const ContentInner = <T, P extends Record<string, string> = Record<string, strin
   const [content, setContent] = useState<T | null>(null);
   const [error, setError] = useState<string | null>(null);
   const { errorModal, confirmModal } = useModal();
-  const params = useParams<P>();
+  const { "*": _rest, ...routeParams } = useParams(); // "*" is the rest of the URL matched by the /tabs/* route
   const formRef = useRef<StatefulFormHandle>(null);
 
-  const paramsKey = useMemo(() => JSON.stringify(params), [params]);
+  const paramsKey = JSON.stringify(routeParams);
+  const params = useMemo(() => JSON.parse(paramsKey) as P, [paramsKey]);
 
   const handleUpdate = useCallback(async () => {
     if (formRef.current?.isDirty()) {
@@ -129,7 +131,6 @@ export const StatefulForm = <S extends object>({
   const current = useRef(new Store(content));
   const initial = useRef<S>(content);
 
-  const router = useHistory();
   const { confirmModal } = useModal();
   const formRef = useStatefulForm();
 
@@ -159,41 +160,16 @@ export const StatefulForm = <S extends object>({
     if (!dirty) current.current.replace(content);
   }, [content]);
 
+  const guard: Guard = {
+    isDirty,
+    confirm: () => confirmModal(i18next.t("basic.confirmDiscardChanges")),
+    discard: discardChanges,
+  };
+  const guardRef = useRef(guard);
   useEffect(() => {
-    // history passes the in-flight action directly, so there's no need to
-    // read the (mutable) router.action after the confirm modal resolves.
-    const removeListener = router.block((location, action) => {
-      if (!isDirty()) {
-        return undefined;
-      }
-
-      confirmModal(i18next.t("basic.confirmDiscardChanges")).then((value) => {
-        // After a page reload history does not know the older entries, so it cannot take back a blocked
-        // browser back: the URL would stay on the other page. Put the current page on top again.
-        const href = router.createHref(router.location);
-        if (action === "POP" && window.location.pathname + window.location.search + window.location.hash !== href) {
-          window.history.pushState({ key: router.location.key, state: router.location.state }, "", href);
-        }
-
-        if (!value) {
-          return;
-        }
-
-        discardChanges();
-
-        // resume routing
-        if (action === "REPLACE") {
-          router.replace(location);
-        } else {
-          router.push(location);
-        }
-      });
-
-      // always block route as the routing is now handled manually
-      return false;
-    });
-    return removeListener;
-  }, [confirmModal, router]);
+    guardRef.current = guard;
+  });
+  useNavigationGuard(guardRef);
 
   useImperativeHandle(formRef, () => ({
     submit: handleSubmit,

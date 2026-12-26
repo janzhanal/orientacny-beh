@@ -14,7 +14,7 @@ export default () => <Content Render={UserProfile} fetchContent={({ user_id }) =
 
 const UserProfile: RenderComponent<typeof UserApi.user_profile> = memo(({ content, onUpdate }) => {
   const { t } = useTranslation();
-  const { user_id } = useParams<{ user_id: string }>();
+  const { user_id } = useParams() as { user_id: string };
   const { actionFeedbackModal } = useModal();
   const formRef = useStatefulForm();
 

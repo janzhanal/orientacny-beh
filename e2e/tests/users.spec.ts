@@ -19,7 +19,7 @@ test("member edits own profile", async ({ page, club }) => {
   await page.getByText(cs.profile.title, { exact: true }).click();
   await page.waitForURL("**/tabs/settings/profile");
   const scope = activePage(page, cs.profile.phone);
-  const phone = scope.locator("ion-input[name=phone] input").first();
+  const phone = scope.locator("ion-input input[name=phone]").first();
   const value = `${Date.now()}`.slice(-9);
   await phone.fill(value);
   await expect.poll(() => phone.inputValue()).toBe(value);
@@ -28,7 +28,7 @@ test("member edits own profile", async ({ page, club }) => {
 
   await page.reload();
   const after = activePage(page, cs.profile.phone);
-  await expect(after.locator("ion-input[name=phone] input").first()).toHaveValue(value);
+  await expect(after.locator("ion-input input[name=phone]").first()).toHaveValue(value);
   const saved = await apiGet<{ phone: string }>(club, await apiToken(club, "member"), "/user/profile");
   expect(saved.phone).toBe(value);
 });
@@ -44,7 +44,7 @@ async function openProfile(page: import("@playwright/test").Page, club: string) 
 
 test("saving the profile without changes says nothing changed", async ({ page, club }) => {
   const scope = await openProfile(page, club);
-  await expect(scope.locator("ion-input[name=postal_code] input").first()).toHaveValue("602 00");
+  await expect(scope.locator("ion-input input[name=postal_code]").first()).toHaveValue("602 00");
   await scope.getByRole("button", { name: cs.basic.save }).click();
   await expect(page.getByText(cs.profile.noChanges)).toBeVisible();
   await expect(page.locator("ion-alert")).toHaveCount(0);
@@ -52,7 +52,7 @@ test("saving the profile without changes says nothing changed", async ({ page, c
 
 test("an invalid postal code is reported in Czech, naming the field", async ({ page, club }) => {
   const scope = await openProfile(page, club);
-  await scope.locator("ion-input[name=postal_code] input").first().fill("abc");
+  await scope.locator("ion-input input[name=postal_code]").first().fill("abc");
   await scope.getByRole("button", { name: cs.basic.save }).click();
   const alert = page.locator("ion-alert");
   await expect(alert.locator(".alert-title")).toHaveText(cs.profile.profileUpdateError);

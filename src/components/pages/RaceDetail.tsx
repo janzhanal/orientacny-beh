@@ -4,7 +4,7 @@ import classNames from "classnames";
 import { bus, calendar, home, location } from "ionicons/icons";
 import { memo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { useHistory, useParams } from "react-router-dom";
+import { useNavigate, useParams } from "react-router-dom";
 
 import {
   Anchor,
@@ -43,8 +43,8 @@ export default () => {
 const RaceDetail: RenderComponent<typeof fetchContent> = memo(({ content: [detail, relations], onUpdate }) => {
   const { t } = useTranslation();
   const [select, setSelect] = useState<number | null>(null);
-  const router = useHistory();
-  const { race_id } = useParams<{ race_id: string }>();
+  const navigate = useNavigate();
+  const { race_id } = useParams() as { race_id: string };
   const { alertModal } = useModal();
 
   const handleClose = () => setSelect(null);
@@ -150,7 +150,7 @@ const RaceDetail: RenderComponent<typeof fetchContent> = memo(({ content: [detai
                 </thead>
                 <tbody>
                   {sort(detail.everyone, (child) => child.surname).map((child) => (
-                    <tr key={child.user_id} className="ion-activatable relative" onClick={() => router.push(`/tabs/users/${child.user_id}`)}>
+                    <tr key={child.user_id} className="ion-activatable relative" onClick={() => navigate(`/tabs/users/${child.user_id}`)}>
                       <td>{`${child.name} ${child.surname}`}</td>
                       <td>{child.category}</td>
                       <td>{<BooleanIcon value={child.transport} />}</td>

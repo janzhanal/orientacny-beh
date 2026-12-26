@@ -15,7 +15,7 @@ export default () => <Content Render={RaceNotify} fetchContent={({ race_id }) =>
 
 const RaceNotify: RenderComponent<typeof RaceApi.detail> = memo(({ content }) => {
   const { t } = useTranslation();
-  const { race_id } = useParams<{ race_id: string }>();
+  const { race_id } = useParams() as { race_id: string };
   const { actionFeedbackModal, confirmModal } = useModal();
 
   const handleSubmit = actionFeedbackModal(async (elements: any) => {

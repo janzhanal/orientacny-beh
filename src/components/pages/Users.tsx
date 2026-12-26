@@ -3,7 +3,7 @@ import { IonButton, IonButtons, IonContent, IonIcon, IonItem, IonPopover, IonRip
 import { ellipsisVertical } from "ionicons/icons";
 import { memo, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { useHistory } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 
 import { Header, Refresher } from "@/components/ui/Design";
 import { normalize } from "@/utils";
@@ -17,7 +17,7 @@ export default () => <Content Render={Users} fetchContent={UserApi.list} />;
 const Users: RenderComponent<typeof UserApi.list> = memo(({ content, onUpdate }) => {
   const { t } = useTranslation();
   const [table, setTable] = useState(content);
-  const router = useHistory();
+  const navigate = useNavigate();
   // older API without members_api#20 does not send phone: keep the chip column
   const hasPhone = content.some((child) => child.phone !== undefined);
 
@@ -79,7 +79,7 @@ const Users: RenderComponent<typeof UserApi.list> = memo(({ content, onUpdate })
           </thead>
           <tbody>
             {table.map((child) => (
-              <tr key={child.user_id} className="ion-activatable relative" onClick={() => router.push(`/tabs/users/${child.user_id}`, child)}>
+              <tr key={child.user_id} className="ion-activatable relative" onClick={() => navigate(`/tabs/users/${child.user_id}`, { state: child })}>
                 <td>{child.name}</td>
                 <td>{child.surname}</td>
                 <td>

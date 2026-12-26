@@ -24,7 +24,7 @@ export async function openLogin(page: Page, club: string): Promise<void> {
   await page.getByText(cs.login.showDebugClubs).click();
   await page.keyboard.press("Escape");
 
-  const clubSelect = page.locator("ion-select[name=clubname]");
+  const clubSelect = page.locator("ion-select:has(input[name=clubname])");
   await clubSelect.click();
   await page.locator("ion-alert").getByText(`(${club})`).click();
   await page.locator("ion-alert").getByRole("button", { name: "OK" }).click();
@@ -37,8 +37,8 @@ export async function openLogin(page: Page, club: string): Promise<void> {
 
 export async function submitLogin(page: Page, club: string, login: string, password: string): Promise<void> {
   await openLogin(page, club);
-  await page.locator("ion-input[name=username] input").fill(login);
-  await page.locator("ion-input[name=password] input").fill(password);
+  await page.locator("ion-input input[name=username]").fill(login);
+  await page.locator("ion-input input[name=password]").fill(password);
   await page.getByRole("button", { name: cs.login.login }).click();
 }
 
@@ -47,7 +47,7 @@ export async function logout(page: Page): Promise<void> {
   await page.getByText(cs.settings.signOut).click();
   const alert = page.locator("ion-alert").filter({ hasText: cs.settings.confirmSignOut });
   await alert.getByRole("button", { name: "OK" }).click();
-  await expect(page.locator("ion-input[name=username]")).toBeVisible();
+  await expect(page.locator("ion-input:has(input[name=username])")).toBeVisible();
 }
 
 export async function gotoTab(page: Page, tab: "races" | "finances" | "users" | "settings"): Promise<void> {

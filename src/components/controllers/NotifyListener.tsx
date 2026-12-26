@@ -2,7 +2,7 @@ import { FirebaseMessaging, NotificationActionPerformedEvent, NotificationReceiv
 import { Capacitor } from "@capacitor/core";
 import { ActionPerformed, LocalNotifications } from "@capacitor/local-notifications";
 import { FC, useEffect } from "react";
-import { useHistory } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 
 import { useModal } from "@/components/ui/Modals";
 import { SystemApi } from "@/utils/api";
@@ -13,7 +13,7 @@ import i18next from "i18next";
 const NotifyListener: FC = () => {
   // listens for push notifications
 
-  const router = useHistory();
+  const navigate = useNavigate();
   const { backgroundActionFeedback } = useModal();
 
   const handleNotifyActionPerformed = backgroundActionFeedback(async (event: NotificationActionPerformedEvent | ActionPerformed) => {
@@ -29,7 +29,7 @@ const NotifyListener: FC = () => {
       throw i18next.t("api.notify.formatError");
     }
 
-    router.push(`/tabs/races/${value}`);
+    navigate(`/tabs/races/${value}`);
   }, i18next.t("api.notify.openError"));
 
   const handleNotifyReceived = backgroundActionFeedback(async (event: NotificationReceivedEvent) => {
@@ -70,7 +70,7 @@ const NotifyListener: FC = () => {
     if (isWebPushConfigured && "serviceWorker" in navigator) {
       FirebaseMessaging.addListener("notificationReceived", handleNotifyReceived);
       const onMessage = (event: MessageEvent) => {
-        if (event.data?.type === "navigate" && typeof event.data.url === "string") router.push(event.data.url);
+        if (event.data?.type === "navigate" && typeof event.data.url === "string") navigate(event.data.url);
       };
       navigator.serviceWorker.addEventListener("message", onMessage);
 
@@ -79,6 +79,6 @@ const NotifyListener: FC = () => {
         FirebaseMessaging.removeAllListeners().catch((error) => console.warn(error));
       };
     }
-  }, [backgroundActionFeedback, handleNotifyActionPerformed, handleNotifyReceived, handleTokenReceived, router]);
+  }, [backgroundActionFeedback, handleNotifyActionPerformed, handleNotifyReceived, handleTokenReceived, navigate]);
 };
 export default NotifyListener;

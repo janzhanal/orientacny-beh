@@ -7,5 +7,3 @@ allowBuilds:
   esbuild: true
   protobufjs: true
   unrs-resolver: false
-patchedDependencies:
-  '@ionic/react-router@8.8.14': patches/@ionic__react-router@8.8.14.patch

@@ -21,7 +21,7 @@ async function openClubSelect(page: Page) {
   await page.locator("#ellipsis").click();
   await page.getByText(cs.login.showDebugClubs).click();
   await page.keyboard.press("Escape");
-  await page.locator("ion-select[name=clubname]").click();
+  await page.locator("ion-select:has(input[name=clubname])").click();
   const alert = page.locator("ion-alert");
   await expect(alert.locator(".alert-wrapper")).toBeVisible();
   return alert;

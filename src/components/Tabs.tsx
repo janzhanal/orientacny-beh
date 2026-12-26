@@ -1,7 +1,7 @@
 import { IonIcon, IonLabel, IonRouterOutlet, IonTabBar, IonTabButton, IonTabs } from "@ionic/react";
 import { people, settings, trailSign } from "ionicons/icons";
 import { ComponentType, lazy, memo, Suspense, useEffect } from "react";
-import { Redirect, Route } from "react-router-dom";
+import { Navigate, Route } from "react-router-dom";
 
 import { SystemApi, UserApi } from "@/utils/api";
 import { payments } from "@/utils/icons";
@@ -87,7 +87,7 @@ export default memo(() => {
     }, i18next.t("api.policiesLoadError"))();
   }, [isLoggedIn, backgroundActionFeedback]);
 
-  if (!isLoggedIn) return <Redirect to="/login" />;
+  if (!isLoggedIn) return <Navigate to="/login" replace />;
 
   return (
     <>
@@ -104,26 +104,26 @@ const Tabs = memo(() => {
   return (
     <IonTabs>
       <IonRouterOutlet>
-        <Route exact path="/tabs/races" component={Races} />
-        <Route exact path="/tabs/races/:race_id" component={RaceDetail} />
-        <Route exact path="/tabs/races/:race_id/notify" component={RaceNotify} />
-        <Route exact path="/tabs/settings" component={Settings} />
-        <Route exact path="/tabs/settings/profile" component={Profile} />
-        <Route exact path="/tabs/settings/devices" component={Devices} />
-        <Route exact path="/tabs/settings/notify" component={Notify} />
-        <Route exact path="/tabs/settings/about" component={About} />
-        <Route exact path="/tabs/finances" component={Finances} />
-        <Route exact path="/tabs/finances/:fin_id" component={FinancesDetail} />
-        <Route exact path="/tabs/finances/:fin_id/claim" component={FinancesClaim} />
-        <Route exact path="/tabs/users" component={Users} />
-        <Route exact path="/tabs/users/:user_id/" component={UserDetail} />
-        <Route exact path="/tabs/users/:user_id/races" component={UserRaces} />
-        <Route exact path="/tabs/users/:user_id/notify" component={UserNotify} />
-        <Route exact path="/tabs/users/:user_id/profile" component={UserProfile} />
-        <Route exact path="/tabs/users/:user_id/devices" component={UserDevices} />
-        <Route exact path="/tabs/users/notify" component={UserNotifyEveryone} />
-        <Route exact path="/tabs/users/statistics" component={UserStatistics} />
-        <Route exact path="/tabs" render={() => <Redirect to="/tabs/races" />} />
+        <Route path="races" element={<Races />} />
+        <Route path="races/:race_id" element={<RaceDetail />} />
+        <Route path="races/:race_id/notify" element={<RaceNotify />} />
+        <Route path="settings" element={<Settings />} />
+        <Route path="settings/profile" element={<Profile />} />
+        <Route path="settings/devices" element={<Devices />} />
+        <Route path="settings/notify" element={<Notify />} />
+        <Route path="settings/about" element={<About />} />
+        <Route path="finances" element={<Finances />} />
+        <Route path="finances/:fin_id" element={<FinancesDetail />} />
+        <Route path="finances/:fin_id/claim" element={<FinancesClaim />} />
+        <Route path="users" element={<Users />} />
+        <Route path="users/:user_id" element={<UserDetail />} />
+        <Route path="users/:user_id/races" element={<UserRaces />} />
+        <Route path="users/:user_id/notify" element={<UserNotify />} />
+        <Route path="users/:user_id/profile" element={<UserProfile />} />
+        <Route path="users/:user_id/devices" element={<UserDevices />} />
+        <Route path="users/notify" element={<UserNotifyEveryone />} />
+        <Route path="users/statistics" element={<UserStatistics />} />
+        <Route index element={<Navigate to="/tabs/races" replace />} />
       </IonRouterOutlet>
       <IonTabBar slot="bottom" id="ion-tab-bar">
         <IonTabButton tab="races" href="/tabs/races">

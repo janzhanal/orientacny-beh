@@ -1,7 +1,6 @@
-import chalk from "chalk";
-import { readFileSync } from "fs";
-import { globSync } from "glob";
+import { globSync, readFileSync } from "fs";
 import { basename, extname, resolve } from "path";
+import { styleText } from "util";
 
 /*
 Automatically searches in source and checks for missing and unused properties taking into account plurals.
@@ -17,7 +16,7 @@ Does not match:
 import("foo/bar.baz")
 */
 
-const sourceFiles = globSync("./src/**/*.{js,jsx,ts,tsx}", { ignore: ["**/*.test.*"] });
+const sourceFiles = globSync("./src/**/*.{js,jsx,ts,tsx}").filter((file) => !file.includes(".test."));
 const internalizationFiles = globSync("./src/i18n/resources/*.{js,ts}");
 
 const REGEX = /[^\w](?:t\(|i18nKey=)["']([^"']+)["']/g;
@@ -74,7 +73,7 @@ function flatten(object: Record<string, any>, prefix = "", result = new Set<stri
 }
 
 function combineProperties(properties: PropertyType[]) {
-  return properties.map((property) => `╰ '${chalk.yellow(property.name)}' from (${chalk.dim(property.file)})`).join("\n");
+  return properties.map((property) => `╰ '${styleText("yellow", property.name)}' from (${styleText("dim", property.file)})`).join("\n");
 }
 
 function error(message: string, properties: PropertyType[]) {
@@ -83,14 +82,14 @@ function error(message: string, properties: PropertyType[]) {
 }
 
 function warn(message: string, properties: PropertyType[]) {
-  console.log(chalk.yellow(`${message}\n`) + chalk.white(combineProperties(properties)));
+  console.log(styleText("yellow", `${message}\n`) + styleText("white", combineProperties(properties)));
 }
 
 describe("i18n", () => {
   for (const file of internalizationFiles) {
     const locale = basename(file, extname(file));
 
-    it(`Analyzing locale ${chalk.bold(locale)} (${chalk.dim(file)})`, async () => {
+    it(`Analyzing locale ${styleText("bold", locale)} (${styleText("dim", file)})`, async () => {
       const { default: resource } = await import(resolve(file));
 
       const flattened = flatten(resource);
@@ -122,14 +121,14 @@ describe("i18n", () => {
       const unusedProperties = Array.from(unused).map((name) => ({ name, file }));
 
       if (unusedProperties.length) {
-        warn(`Found ${chalk.red(`${unusedProperties.length} unused properties`)}:`, unusedProperties);
+        warn(`Found ${styleText("red", `${unusedProperties.length} unused properties`)}:`, unusedProperties);
       }
 
       /**
        * Missing properties
        */
       if (problems.length) {
-        error(`Found ${chalk.red(`${problems.length} missing properties`)}:`, problems);
+        error(`Found ${styleText("red", `${problems.length} missing properties`)}:`, problems);
       }
 
       /**
@@ -137,7 +136,7 @@ describe("i18n", () => {
        */
 
       if (plurals.length) {
-        error(`Found missing plural suffixes (expected: ${PLURALS.map((s) => chalk.bold(s)).join(", ")}) for following properties:`, plurals);
+        error(`Found missing plural suffixes (expected: ${PLURALS.map((s) => styleText("bold", s)).join(", ")}) for following properties:`, plurals);
       }
     });
   }

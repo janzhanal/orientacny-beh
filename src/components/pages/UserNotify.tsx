@@ -15,7 +15,7 @@ export default () => <Content Render={UserNotify} fetchContent={fetchContent} />
 
 const UserNotify: RenderComponent<typeof fetchContent> = memo(({ content: [content, devices], onUpdate }) => {
   const { t } = useTranslation();
-  const { user_id } = useParams<{ user_id: string }>();
+  const { user_id } = useParams() as { user_id: string };
   const { actionFeedbackModal, confirmModal } = useModal();
 
   devices = devices.filter((child) => child.fcm_status);

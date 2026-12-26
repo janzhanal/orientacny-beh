@@ -44,12 +44,12 @@ test("changes are saved and persist", async ({ page, club }) => {
   await setToggle(toggle(scope, n.notifyAboutNews), true);
   await setToggle(toggle(scope, n.notifyAboutDeadline), true);
   // a checkbox: flip the first race type, whatever its initial state is
-  const raceType = scope.locator("ion-checkbox[name=race_types]").first();
+  const raceType = scope.locator("ion-checkbox:has(input[name=race_types])").first();
   await expect(raceType).toBeVisible();
   const raceTypeWas = (await raceType.getAttribute("aria-checked")) === "true";
   await raceType.locator(".checkbox-icon").click();
   await expect(raceType).toHaveAttribute("aria-checked", String(!raceTypeWas));
-  const days = scope.locator("ion-input[name=days_before] input").first();
+  const days = scope.locator("ion-input input[name=days_before]").first();
   await days.fill("5");
   await expect.poll(() => days.inputValue()).toBe("5");
 
@@ -62,8 +62,8 @@ test("changes are saved and persist", async ({ page, club }) => {
   const after = notifyPage(page);
   await expect(toggle(after, n.notifyAboutNews)).toHaveAttribute("aria-checked", "true");
   await expect(toggle(after, n.notifyAboutDeadline)).toHaveAttribute("aria-checked", "true");
-  await expect(after.locator("ion-input[name=days_before] input").first()).toHaveValue("5");
-  await expect(after.locator("ion-checkbox[name=race_types]").first()).toHaveAttribute("aria-checked", String(!raceTypeWas));
+  await expect(after.locator("ion-input input[name=days_before]").first()).toHaveValue("5");
+  await expect(after.locator("ion-checkbox:has(input[name=race_types])").first()).toHaveAttribute("aria-checked", String(!raceTypeWas));
 
   const saved = await apiGet<NotifyApi>(club, await apiToken(club, "member"), "/user/notify");
   expect(saved).toMatchObject({ send_news: true, send_races: true, days_before: 5 });

@@ -1,7 +1,7 @@
 import { IonButtons, IonContent } from "@ionic/react";
 import { memo } from "react";
 import { useTranslation } from "react-i18next";
-import { useHistory } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 
 import { BackButton, ColoredValue, Header, ItemGroup, PrimaryButton, Refresher, SmallSuccess, SmallWarning } from "@/components/ui/Design";
 import { FinancesApi, FinancesEnum } from "@/utils/api";
@@ -13,10 +13,10 @@ export default () => <Content Render={FinancesDetail} fetchContent={({ fin_id })
 
 export const FinancesDetail: RenderComponent<typeof FinancesApi.detail> = memo(({ content, onUpdate }) => {
   const { t } = useTranslation();
-  const router = useHistory();
+  const navigate = useNavigate();
 
   const handleClick = () => {
-    router.push(`/tabs/finances/${content.fin_id}/claim`);
+    navigate(`/tabs/finances/${content.fin_id}/claim`);
   };
 
   return (

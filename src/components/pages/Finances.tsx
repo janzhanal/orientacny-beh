@@ -1,7 +1,7 @@
 import { IonContent, IonRippleEffect, IonSelectOption } from "@ionic/react";
 import { memo, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { useHistory } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 
 import { ColoredValue, Fatal, Header, Item, ItemGroup, Refresher, Select } from "@/components/ui/Design";
 import { FinanceOverview, FinancePayment, FinancesApi } from "@/utils/api";
@@ -40,7 +40,7 @@ const Finances: RenderComponent<typeof fetchContent> = memo(({ content: [overvie
 
 const FinancesOf = ({ overview, history }: { overview?: FinanceOverview; history: FinancePayment[] }) => {
   const { t } = useTranslation();
-  const router = useHistory();
+  const navigate = useNavigate();
 
   if (overview === undefined) {
     return <Fatal title={t("finances.overviewError")} />;
@@ -64,7 +64,7 @@ const FinancesOf = ({ overview, history }: { overview?: FinanceOverview; history
             </thead>
             <tbody>
               {history.map((child) => (
-                <tr key={child.fin_id} className="ion-activatable relative" onClick={() => router.push(`/tabs/finances/${child.fin_id}`, child)}>
+                <tr key={child.fin_id} className="ion-activatable relative" onClick={() => navigate(`/tabs/finances/${child.fin_id}`, { state: child })}>
                   <td>{lazyDate(child.date)}</td>
                   <td>{child.race_name || "-"}</td>
                   <td>{<ColoredValue value={child.amount} />}</td>

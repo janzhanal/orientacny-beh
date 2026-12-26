@@ -1,7 +1,7 @@
 import { IonButton, IonButtons, IonContent, IonIcon, IonInputPasswordToggle, IonItem, IonModal, IonPopover, IonSelect, IonSelectOption } from "@ionic/react";
 import { memo, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { useHistory } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 
 import { BackButton, Checkbox, Header, Input, PrimaryButton, Select, Spacing } from "@/components/ui/Design";
 import License from "@/components/ui/License";
@@ -39,7 +39,7 @@ const Login: RenderComponent<typeof GeneralApi.clubs> = memo(({ content }) => {
   const [club, setClub] = useState<string | undefined>(Storage.getStorage().club?.clubname ?? import.meta.env.VITE_DEFAULT_CLUB ?? undefined);
 
   const { actionFeedbackModal, confirmModal } = useModal();
-  const router = useHistory();
+  const navigate = useNavigate();
   const licenseRef = useRef<HTMLAnchorElement>(null);
 
   useEffect(() => {
@@ -75,10 +75,10 @@ const Login: RenderComponent<typeof GeneralApi.clubs> = memo(({ content }) => {
     });
 
     // replace: "back" must not return a signed-in user to the login page
-    router.replace("/tabs");
+    navigate("/tabs", { replace: true });
 
     if (await confirmModal(t("login.alertSetupNotifyTitle"), t("login.alertSetupNotifyBody"))) {
-      router.push("/tabs/settings/notify");
+      navigate("/tabs/settings/notify");
     }
   }, t("login.alertLoginError"));
 

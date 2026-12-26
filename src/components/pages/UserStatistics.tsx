@@ -1,7 +1,7 @@
 import { IonContent, IonRippleEffect } from "@ionic/react";
 import { memo } from "react";
 import { useTranslation } from "react-i18next";
-import { useHistory } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 
 import { BooleanIcon, Header, Refresher } from "@/components/ui/Design";
 import { UserApi } from "@/utils/api";
@@ -12,7 +12,7 @@ export default () => <Content Render={UserNotify} fetchContent={UserApi.statisti
 
 const UserNotify: RenderComponent<typeof UserApi.statistics> = memo(({ content, onUpdate }) => {
   const { t } = useTranslation();
-  const router = useHistory();
+  const navigate = useNavigate();
 
   return (
     <Page>
@@ -31,7 +31,7 @@ const UserNotify: RenderComponent<typeof UserApi.statistics> = memo(({ content, 
           </thead>
           <tbody>
             {content.map((child) => (
-              <tr key={child.user_id} className="ion-activatable relative" onClick={() => router.push(`/tabs/users/${child.user_id}`)}>
+              <tr key={child.user_id} className="ion-activatable relative" onClick={() => navigate(`/tabs/users/${child.user_id}`)}>
                 <td>{child.name}</td>
                 <td>{child.surname}</td>
                 <td>{<BooleanIcon value={child.device_count > 0} />}</td>

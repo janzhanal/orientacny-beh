@@ -49,7 +49,7 @@ test("open race detail shows date, deadline and categories", async ({ page, club
   await control.click();
   const modal = page.locator("ion-modal");
   await expect(modal.getByRole("button", { name: cs.basic.signIn })).toBeVisible();
-  await modal.locator("ion-select[name=category]").click();
+  await modal.locator("ion-select:has(input[name=category])").click();
   const options = page.locator("ion-alert");
   await expect(options.getByText("H21", { exact: true })).toBeVisible();
   await expect(options.getByText("D21", { exact: true })).toBeVisible();

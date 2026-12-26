@@ -17,7 +17,7 @@ async function openProfile(page: Page) {
   await gotoTab(page, "settings");
   await activePage(page, cs.settings.selectLanguage).getByText(cs.profile.title, { exact: true }).click();
   await page.waitForURL("**/tabs/settings/profile");
-  await expect(page.locator("ion-input[name=city] input").first()).toBeVisible();
+  await expect(page.locator("ion-input input[name=city]").first()).toBeVisible();
   await expectTop(page, cs.profile.title);
 }
 
@@ -26,7 +26,7 @@ const visibleBack = (page: Page) => page.locator("ion-back-button:visible").last
 test("a field is saved even when it still has focus", async ({ page, club }) => {
   await login(page, club, "member");
   await openProfile(page);
-  await page.locator("ion-input[name=city] input").first().click();
+  await page.locator("ion-input input[name=city]").first().click();
   await page.keyboard.type(`${Date.now()}`.slice(-6));
   // iPhone Safari does not move focus to a tapped button: click without focusing it
   await page.locator("ion-button:visible", { hasText: cs.basic.save }).evaluate((e: HTMLElement) => e.click());
@@ -60,7 +60,7 @@ test("browser back never returns a signed-in user to the login page", async ({ p
 test("back does not wait for the network", async ({ page, club }) => {
   await login(page, club, "member");
   await page.goto("/tabs/settings/profile");
-  await expect(page.locator("ion-input[name=city] input").first()).toBeVisible();
+  await expect(page.locator("ion-input input[name=city]").first()).toBeVisible();
   await page.waitForLoadState("networkidle");
   // from now on no page code can be downloaded
   await page.route("**/assets/**", (route) => route.abort());
@@ -83,7 +83,7 @@ test("swiping from the edge leaves going back to Safari", async ({ page, club, b
   test.skip(browserName !== "webkit", "the iPhone look only");
   await login(page, club, "member");
   await openProfile(page);
-  await page.locator("ion-input[name=city] input").first().fill(`${Date.now()}`.slice(-6));
+  await page.locator("ion-input input[name=city]").first().fill(`${Date.now()}`.slice(-6));
   // Ionic ignores the mouse for 2 s after a touch
   await page.waitForTimeout(2500);
   await page.mouse.move(5, 400);
@@ -98,7 +98,7 @@ test("swiping from the edge leaves going back to Safari", async ({ page, club, b
 test("edits stay unsaved when saving fails", async ({ page, club }) => {
   await login(page, club, "member");
   await openProfile(page);
-  const city = page.locator("ion-input[name=city] input").first();
+  const city = page.locator("ion-input input[name=city]").first();
   const value = `${Date.now()}`.slice(-6);
   await city.fill(value);
   const save = page.locator("ion-button:visible", { hasText: cs.basic.save });
@@ -136,18 +136,63 @@ test("browser back shows the page of the URL after switching tabs", async ({ pag
   await expect.poll(() => topTitle(page)).not.toBe(cs.users.title);
 
   const titles: Record<string, string> = { "/tabs/races": cs.races.title, "/tabs/users": cs.users.title, "/tabs/settings": cs.settings.title, "/tabs/settings/profile": cs.profile.title };
-  for (const path of ["/tabs/users", "/tabs/settings/profile", "/tabs/settings", "/tabs/users", "/tabs/races"]) {
+  // Ionic goes through the history of the current tab first
+  for (const path of ["/tabs/settings", "/tabs/settings/profile", "/tabs/settings", "/tabs/users", "/tabs/races"]) {
     await page.evaluate(() => history.back());
     await page.waitForURL(`**${path}`);
     await expectTop(page, titles[path]);
   }
 });
 
+test("unsaved edits are guarded when switching tabs and going forward", async ({ page, club }) => {
+  await login(page, club, "member");
+  await openProfile(page);
+  const city = page.locator("ion-input input[name=city]").first();
+  const warning = page.locator("ion-alert").filter({ hasText: cs.basic.confirmDiscardChanges });
+  const answer = async (name: string) => {
+    await warning.getByRole("button", { name }).click();
+    await expect(warning).toHaveCount(0);
+  };
+  const value = `${Date.now()}`.slice(-6);
+  await city.fill(value);
+
+  // a cancelled back must not influence the next navigation
+  await page.evaluate(() => history.back());
+  await answer(cs.basic.cancel);
+  await expect(page).toHaveURL(/\/tabs\/settings\/profile$/);
+  await page.locator("ion-tab-button[tab=users]").click();
+  await answer(cs.basic.cancel);
+  await expect(page).toHaveURL(/\/tabs\/settings\/profile$/);
+  await expectTop(page, cs.profile.title);
+  await expect(city).toHaveValue(value);
+
+  await page.locator("ion-tab-button[tab=users]").click();
+  await answer("OK");
+  await page.waitForURL("**/tabs/users");
+  await expectTop(page, cs.users.title);
+
+  // the edits are gone, so nothing asks any more
+  await page.evaluate(() => history.back());
+  await expectTop(page, cs.profile.title);
+  await expect(city).not.toHaveValue(value);
+  await page.evaluate(() => history.back());
+  await expectTop(page, cs.settings.title);
+
+  // forward with edits made on an earlier entry
+  await page.evaluate(() => history.forward());
+  await expectTop(page, cs.profile.title);
+  await city.fill(value);
+  await page.evaluate(() => history.forward());
+  await answer("OK");
+  await page.waitForURL("**/tabs/users");
+  await expectTop(page, cs.users.title);
+});
+
 test("cancelled browser back after a reload keeps the URL of the page", async ({ page, club }) => {
   await login(page, club, "member");
   await openProfile(page);
   await page.reload();
-  const city = page.locator("ion-input[name=city] input").first();
+  const city = page.locator("ion-input input[name=city]").first();
   await expect(city).toBeVisible();
   await city.fill(`${Date.now()}`.slice(-6));
   await page.evaluate(() => history.back());

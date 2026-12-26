@@ -2,7 +2,7 @@ import { IonButtons, IonContent } from "@ionic/react";
 import { memo, useMemo } from "react";
 import { Store } from "pullstate";
 import { useTranslation } from "react-i18next";
-import { useHistory, useParams } from "react-router-dom";
+import { useNavigate, useParams } from "react-router-dom";
 
 import { BackButton, Header, ItemGroup, PrimaryButton, Refresher, SmallSuccess, SmallWarning, Spacing, Textarea, TransparentButton } from "@/components/ui/Design";
 import { FinancesApi, FinancesEnum } from "@/utils/api";
@@ -18,9 +18,9 @@ export default () => <Content Render={FinancesClaim} fetchContent={fetchContent}
 
 const FinancesClaim: RenderComponent<typeof fetchContent> = memo(({ content: [detail, history], onUpdate }) => {
   const { t } = useTranslation();
-  const { fin_id } = useParams<{ fin_id: string }>();
+  const { fin_id } = useParams() as { fin_id: string };
   const { actionFeedbackModal } = useModal();
-  const router = useHistory();
+  const navigate = useNavigate();
   const formRef = useStatefulForm();
 
   const handleSubmit = actionFeedbackModal(async (data: { message: string }) => {
@@ -48,7 +48,7 @@ const FinancesClaim: RenderComponent<typeof fetchContent> = memo(({ content: [de
     <Page>
       <Header title={t("finances.claim.title")}>
         <IonButtons slot="start">
-          <BackButton defaultHref="#" onClick={() => router.replace(`/tabs/finances/${fin_id}`)} />
+          <BackButton defaultHref="#" onClick={() => navigate(`/tabs/finances/${fin_id}`, { replace: true })} />
         </IonButtons>
       </Header>
       <IonContent>

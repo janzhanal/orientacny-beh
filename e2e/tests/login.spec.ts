@@ -9,7 +9,7 @@ test("member logs in with the club chosen in the list and logs out", async ({ pa
   await expect(page.locator("ion-tab-bar")).toBeVisible();
 
   await logout(page);
-  await expect(page.locator("ion-input[name=username]")).toBeVisible();
+  await expect(page.locator("ion-input:has(input[name=username])")).toBeVisible();
 });
 
 test("wrong password shows an error and stays on login", async ({ page, club }) => {
@@ -21,14 +21,14 @@ test("wrong password shows an error and stays on login", async ({ page, club }) 
   const alert = page.locator("ion-alert").filter({ hasText: cs.login.alertLoginError });
   await expect(alert).toBeVisible();
   await expect(page).not.toHaveURL(/\/tabs\/races$/);
-  await expect(page.locator("ion-input[name=username]")).toBeVisible();
+  await expect(page.locator("ion-input:has(input[name=username])")).toBeVisible();
 });
 
 test("filling the credentials and pressing Enter logs in", async ({ page, club }) => {
   // no waiting on the form value: the password must be read right after it is entered (it used to be read as "")
   await openLogin(page, club);
-  await page.locator("ion-input[name=username] input").fill(USERS.member.login);
-  const password = page.locator("ion-input[name=password] input").first();
+  await page.locator("ion-input input[name=username]").fill(USERS.member.login);
+  const password = page.locator("ion-input input[name=password]").first();
   await password.fill(PASSWORD);
   await password.press("Enter");
   await page.waitForURL("**/tabs/races");

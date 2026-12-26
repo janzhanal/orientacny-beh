@@ -1,5 +1,5 @@
 import { Capacitor } from "@capacitor/core";
-import { IonButton, IonButtons, IonCheckbox, IonContent, IonIcon } from "@ionic/react";
+import { IonButtons, IonCheckbox, IonContent } from "@ionic/react";
 import { memo, useState } from "react";
 import { useTranslation } from "react-i18next";
 

@@ -13,7 +13,7 @@ export default () => <Content Render={UserDevices} fetchContent={({ user_id }) =
 
 const UserDevices: RenderComponent<typeof UserApi.user_devices> = memo(({ content, onUpdate }) => {
   const { t } = useTranslation();
-  const { user_id } = useParams<{ user_id: string }>();
+  const { user_id } = useParams() as { user_id: string };
 
   return (
     <Page>

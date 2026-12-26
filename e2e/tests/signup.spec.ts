@@ -18,11 +18,11 @@ const apiEntry = async (club: string, token: string) => {
 const modal = (page: Page) => page.locator("ion-modal.show-modal");
 
 async function chooseCategory(page: Page, category: string) {
-  await modal(page).locator("ion-select[name=category]").click();
+  await modal(page).locator("ion-select:has(input[name=category])").click();
   const options = page.locator("ion-alert");
   await options.getByText(category, { exact: true }).click();
   await options.getByRole("button", { name: "OK" }).click();
-  await expect(modal(page).locator("ion-select[name=category]")).toContainText(category);
+  await expect(modal(page).locator("ion-select:has(input[name=category])")).toContainText(category);
 }
 
 test("member signs up, changes category, signs out", async ({ page, club }) => {

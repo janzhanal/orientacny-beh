@@ -4,10 +4,11 @@ import { Capacitor, SystemBars, SystemBarsStyle } from "@capacitor/core";
 import { IonApp, IonPage, IonRouterOutlet, setupIonicReact } from "@ionic/react";
 import { IonReactRouter } from "@ionic/react-router";
 import { Suspense, useEffect } from "react";
-import { ErrorBoundary } from "react-error-boundary";
+import { ErrorBoundary, FallbackProps } from "react-error-boundary";
 import { useTranslation } from "react-i18next";
-import { Redirect, Route } from "react-router-dom";
+import { Navigate, Route } from "react-router-dom";
 import InstallHint from "./controllers/InstallHint";
+import { NavigationGuard } from "./controllers/NavigationGuard";
 import Login from "./pages/Login";
 import Tabs from "./Tabs";
 import { Fatal, SpinnerPage } from "./ui/Design";
@@ -28,12 +29,12 @@ const matchMediaListener = async (event: MediaQueryList | MediaQueryListEvent) =
   }
 };
 
-function Fallback({ error }: { error: Error }) {
+function Fallback({ error }: FallbackProps) {
   const { t } = useTranslation();
 
   return (
     <IonPage>
-      <Fatal title={t("api.fatalError")} subtitle={error?.message ? error.message : error + ""} />
+      <Fatal title={t("api.fatalError")} subtitle={error instanceof Error && error.message ? error.message : error + ""} />
     </IonPage>
   );
 }
@@ -63,10 +64,11 @@ const AppShell = () => {
           <div className="app-content relative isolate min-h-0 flex-1">
             <Suspense fallback={<SpinnerPage />}>
               <IonReactRouter>
+                <NavigationGuard />
                 <IonRouterOutlet>
-                  <Route exact path="/login" component={Login} />
-                  <Route exact path="/" render={() => <Redirect to="/tabs" />} />
-                  <Route exact={false} path="/tabs" component={Tabs} />
+                  <Route path="/login" element={<Login />} />
+                  <Route path="/" element={<Navigate to="/tabs" replace />} />
+                  <Route path="/tabs/*" element={<Tabs />} />
                 </IonRouterOutlet>
               </IonReactRouter>
             </Suspense>
