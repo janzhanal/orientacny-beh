@@ -48,7 +48,7 @@ const config: UserConfig = {
       }),
   ],
   optimizeDeps: {
-    include: ["@ionic/react", "@ionic/react-router", "@ionic/core"],
+    include: ["@ionic/react", "@ionic/react-router"],
   },
   resolve: {
     alias: {

@@ -1,5 +1,4 @@
 /// <reference lib="webworker" />
-/* global ServiceWorkerGlobalScope, WindowClient */
 // Service worker of the web build (PWA): precached app shell + Firebase web push.
 
 import { initializeApp } from "firebase/app";

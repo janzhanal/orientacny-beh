@@ -1,6 +1,6 @@
 import { Capacitor } from "@capacitor/core";
 import { IonButton, IonButtons, IonContent, IonIcon, IonModal, IonRippleEffect, IonSelectOption } from "@ionic/react";
-import classNames from "classnames";
+import { classNames } from "@/utils/classNames";
 import { bus, calendar, home, location } from "ionicons/icons";
 import { memo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";

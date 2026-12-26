@@ -22,7 +22,7 @@ import {
   IonToolbar,
   isPlatform,
 } from "@ionic/react";
-import classNames from "classnames";
+import { classNames } from "@/utils/classNames";
 import { alertCircleOutline, checkmarkCircleOutline, chevronForward, clipboardOutline, closeCircleOutline, openOutline, save } from "ionicons/icons";
 import { ComponentProps, ComponentType, forwardRef, HTMLAttributes, MouseEvent as ReactMouseEvent, ReactNode, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";

@@ -1,6 +1,6 @@
 import { Capacitor } from "@capacitor/core";
 import { IonButtons, IonCheckbox, IonContent } from "@ionic/react";
-import { memo, useState } from "react";
+import { ComponentProps, memo, useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import { Drawer, Header, Input, ItemGroup, SaveButton, SmallError, SmallWarning, Spacing, Toggle } from "@/components/ui/Design";
@@ -11,9 +11,10 @@ import { isWebPushTestMode } from "@/utils/firebase";
 import { Notifications } from "@/utils/notify";
 import { flagsToMask } from "@/utils/notifyForm";
 import { Session, Storage } from "@/utils/storage";
-import { InputChangeEventDetail, IonInputCustomEvent, IonToggleCustomEvent, ToggleChangeEventDetail } from "@ionic/core";
 import { Store } from "pullstate";
 import Content, { RenderComponent, StatefulForm, useStatefulForm } from "../controllers/Content";
+
+type ChangeEvent = Parameters<NonNullable<ComponentProps<typeof Input | typeof Toggle>["onIonChange"]>>[0];
 
 export default () => <Content Render={Notify} fetchContent={UserApi.notify} />;
 
@@ -99,7 +100,7 @@ export const NotifyForm = ({ store }: { store: Store<UserNotifyType> }) => {
     registerNotify(event, askNow ? Notification.requestPermission() : undefined);
   };
 
-  const handleChange = (event: IonInputCustomEvent<InputChangeEventDetail> | IonToggleCustomEvent<ToggleChangeEventDetail>) => {
+  const handleChange = (event: ChangeEvent) => {
     const { name } = event.target;
     // IonToggle's `value` is its static form value ("on"); its state is `checked`
     const value = "checked" in event.detail ? event.detail.checked : event.target.value;

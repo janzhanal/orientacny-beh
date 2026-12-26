@@ -1,5 +1,4 @@
-import { AlertButton, AlertOptions, OverlayEventDetail } from "@ionic/core";
-import { ToastOptions, useIonAlert, useIonLoading, useIonToast } from "@ionic/react";
+import { AlertButton, AlertOptions, OverlayEventDetail, ToastOptions, useIonAlert, useIonLoading, useIonToast } from "@ionic/react";
 import i18next from "i18next";
 import { useCallback, useMemo, useRef } from "react";
 

@@ -35,6 +35,14 @@ pnpm run android:build-release
 # sign AAB and APK with apksigner and jarsigner
 ```
 
+## Dependencies not imported in the code
+
+They look unused, but do not remove them:
+
+- `@capacitor/app` passes the Android back button to Ionic
+- `@capacitor/android` is the native project's library (see `android/capacitor.settings.gradle`)
+- `react-router` is a peer dependency of `@ionic/react-router`
+
 ## PNPM Commands
 
 **Starts the Vite development server.**

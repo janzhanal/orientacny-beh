@@ -1,5 +1,5 @@
 import { IonContent, IonIcon } from "@ionic/react";
-import classNames from "classnames";
+import { classNames } from "@/utils/classNames";
 import { calendar, location } from "ionicons/icons";
 import { memo } from "react";
 import { useTranslation } from "react-i18next";
