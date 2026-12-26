@@ -1,3 +1,4 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { EntriesHelper } from "./entries";
 
 const HOUR = 3600 * 1000;
@@ -6,11 +7,11 @@ const iso = (offsetMs: number) => new Date(NOW + offsetMs).toISOString();
 const midnight = (offsetMs: number) => new Date(NOW + offsetMs).setUTCHours(0, 0, 0, 0);
 
 beforeEach(() => {
-  jest.useFakeTimers().setSystemTime(NOW);
+  vi.useFakeTimers().setSystemTime(NOW);
 });
 
 afterEach(() => {
-  jest.useRealTimers();
+  vi.useRealTimers();
 });
 
 describe("EntriesHelper with exact deadlines", () => {

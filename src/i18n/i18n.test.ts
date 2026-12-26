@@ -1,6 +1,7 @@
 import { globSync, readFileSync } from "fs";
 import { basename, extname, resolve } from "path";
 import { styleText } from "util";
+import { describe, it } from "vitest";
 
 /*
 Automatically searches in source and checks for missing and unused properties taking into account plurals.

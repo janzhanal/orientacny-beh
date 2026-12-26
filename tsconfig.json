@@ -1,6 +1,6 @@
 {
   "compilerOptions": {
-    "types": ["node", "jest", "vite/client"],
+    "types": ["node", "vite/client"],
     "allowJs": true,
     "esModuleInterop": true,
     "jsx": "react-jsx",

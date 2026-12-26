@@ -23,7 +23,7 @@ No need, we have CI/CD now!
 # run tests
 pnpm tsc --noEmit
 pnpm run lint
-pnpm run jest
+pnpm test
 
 # set env variables
 export ANDROID_VERSION_CODE=123
