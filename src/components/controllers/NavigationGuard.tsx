@@ -94,7 +94,7 @@ export const NavigationGuard = () => {
       const delta = next - index;
       const ready = new Promise<void>((resolve) => (reverted = resolve));
       window.history.go(-delta);
-      ask(guard, () => window.history.go(delta), ready);
+      ask(guard, () => navigator.go(delta), ready);
     };
 
     Object.assign(navigator, { push: guarded(push), replace: guarded(replace) });

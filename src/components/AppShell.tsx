@@ -7,6 +7,7 @@ import { Suspense, useEffect } from "react";
 import { ErrorBoundary, FallbackProps } from "react-error-boundary";
 import { useTranslation } from "react-i18next";
 import { Navigate, Route } from "react-router-dom";
+import { BrowserBack } from "./controllers/BrowserBack";
 import InstallHint from "./controllers/InstallHint";
 import { NavigationGuard } from "./controllers/NavigationGuard";
 import Login from "./pages/Login";
@@ -65,6 +66,7 @@ const AppShell = () => {
             <Suspense fallback={<SpinnerPage />}>
               <IonReactRouter>
                 <NavigationGuard />
+                <BrowserBack />
                 <IonRouterOutlet>
                   <Route path="/login" element={<Login />} />
                   <Route path="/" element={<Navigate to="/tabs" replace />} />

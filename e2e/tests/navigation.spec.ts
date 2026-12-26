@@ -95,6 +95,35 @@ test("swiping from the edge leaves going back to Safari", async ({ page, club, b
   expect(await topTitle(page)).toBe(cs.profile.title);
 });
 
+// true when a page moved sideways or faded after the action
+const isAnimated = (page: Page, action: "browser" | "button") =>
+  page.evaluate(async (action) => {
+    if (action === "browser") history.back();
+    else Array.from(document.querySelectorAll<HTMLElement>("ion-back-button")).filter((e) => e.offsetParent).pop()!.click();
+    const start = performance.now();
+    let animated = false;
+    while (performance.now() - start < 1500) {
+      await new Promise(requestAnimationFrame);
+      animated ||= document.getAnimations().some((a) => ((a.effect as KeyframeEffect).target as Element | null)?.closest(".ion-page") && (a.effect as KeyframeEffect).getKeyframes().some((k) => "transform" in k));
+    }
+    return animated;
+  }, action);
+
+test("the swipe back of Safari is not followed by a second animation", async ({ page, club, browserName }) => {
+  await login(page, club, "member");
+  await openProfile(page);
+  await page.waitForTimeout(1000);
+  expect(await isAnimated(page, "browser")).toBe(browserName !== "webkit");
+  await expect(page).toHaveURL(/\/tabs\/settings$/);
+  await expectTop(page, cs.settings.title);
+
+  // the app's own back button still animates
+  await openProfile(page);
+  await page.waitForTimeout(1000);
+  expect(await isAnimated(page, "button")).toBe(true);
+  await expectTop(page, cs.settings.title);
+});
+
 test("edits stay unsaved when saving fails", async ({ page, club }) => {
   await login(page, club, "member");
   await openProfile(page);
